@@ -28,3 +28,4 @@ export const Search = {
 export * from './refinements';
 export * from './Stats';
 export * from './SearchContext';
+export * from './UrlSync';

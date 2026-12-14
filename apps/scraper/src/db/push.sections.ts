@@ -154,9 +154,13 @@ async function insertSection(
       );
    }
 
-   const instrIds = line.instructors
-      .map(name => instrMap.get(name))
-      .filter((id): id is number => id !== undefined);
+   const instrIds = [
+      ...new Set(
+         line.instructors
+            .map(name => instrMap.get(name))
+            .filter((id): id is number => id !== undefined)
+      )
+   ];
 
    if (instrIds.length > 0) {
       await db.insert(instructor_sections).values(

@@ -1,0 +1,109 @@
+# Keeps Meilisearch in step with Postgres. See packages/meilisearch/search_index/sync.sql
+# for how changes are detected.
+id: search_sync
+namespace: openmario
+
+inputs:
+  - id: resend
+    type: BOOL
+    defaults: false
+    description: Send every document again, not just the changed ones
+
+# Runs share the pending table, so never let two overlap.
+concurrency:
+  limit: 1
+  behavior: QUEUE
+
+triggers:
+  - id: every_5_minutes
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "*/5 * * * *"
+    recoverMissedSchedules: NONE
+
+  # Repairs anything written to Meilisearch outside the sync.
+  - id: nightly_resend
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "32 4 * * *"
+    recoverMissedSchedules: NONE
+    inputs:
+      resend: true
+
+tasks:
+  - id: each_index
+    type: io.kestra.plugin.core.flow.Loop
+    values: [companies, professors, sections, courses, submissions, positions, locations]
+    concurrencyLimit: 1
+    tasks:
+      - id: plan
+        type: io.kestra.plugin.jdbc.postgresql.Query
+        url: "{{ envs.database_jdbc_url }}"
+        username: "{{ envs.database_user }}"
+        password: "{{ secret('DATABASE_PASSWORD') }}"
+        sql: SELECT search_sync.plan('{{ item.value }}', {{ inputs.resend }})
+        retry:
+          type: constant
+          interval: PT10S
+          maxAttempts: 3
+
+      - id: upserts
+        type: io.kestra.plugin.jdbc.postgresql.Query
+        url: "{{ envs.database_jdbc_url }}"
+        username: "{{ envs.database_user }}"
+        password: "{{ secret('DATABASE_PASSWORD') }}"
+        sql: |
+          SELECT doc FROM search_sync.pending
+          WHERE index_name = '{{ item.value }}' AND doc IS NOT NULL
+        fetchType: STORE
+
+      - id: if_upserts
+        type: io.kestra.plugin.core.flow.If
+        condition: "{{ outputs.upserts.size > 0 }}"
+        then:
+          - id: unwrap
+            type: io.kestra.plugin.transform.jsonata.TransformItems
+            from: "{{ outputs.upserts.uri }}"
+            expression: doc
+
+          - id: send
+            type: io.kestra.plugin.meilisearch.DocumentAdd
+            from: "{{ outputs.unwrap.uri }}"
+            index: "{{ item.value }}"
+            url: "{{ envs.meili_host }}"
+            key: "{{ secret('MEILI_MASTER_KEY') }}"
+            retry:
+              type: constant
+              interval: PT10S
+              maxAttempts: 3
+
+      - id: deletes
+        type: io.kestra.plugin.jdbc.postgresql.Query
+        url: "{{ envs.database_jdbc_url }}"
+        username: "{{ envs.database_user }}"
+        password: "{{ secret('DATABASE_PASSWORD') }}"
+        sql: |
+          SELECT count(*) AS total, jsonb_agg(doc_id)::text AS ids
+          FROM search_sync.pending
+          WHERE index_name = '{{ item.value }}' AND doc IS NULL
+        fetchType: FETCH_ONE
+
+      - id: if_deletes
+        type: io.kestra.plugin.core.flow.If
+        condition: "{{ outputs.deletes.row.total > 0 }}"
+        then:
+          - id: remove
+            type: io.kestra.plugin.meilisearch.DocumentDelete
+            documentIds: "{{ outputs.deletes.row.ids }}"
+            index: "{{ item.value }}"
+            url: "{{ envs.meili_host }}"
+            key: "{{ secret('MEILI_MASTER_KEY') }}"
+            retry:
+              type: constant
+              interval: PT10S
+              maxAttempts: 3
+
+      - id: commit
+        type: io.kestra.plugin.jdbc.postgresql.Query
+        url: "{{ envs.database_jdbc_url }}"
+        username: "{{ envs.database_user }}"
+        password: "{{ secret('DATABASE_PASSWORD') }}"
+        sql: SELECT search_sync.commit('{{ item.value }}')

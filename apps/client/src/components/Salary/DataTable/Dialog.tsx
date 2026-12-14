@@ -119,7 +119,7 @@ export default ({ dialog, submission }: DataTableDialogProps) => (
                               <StatCell
                                  icon={ClockIcon}
                                  label='Work Hours'
-                                 color='teal.500'
+                                 color='blue.500'
                                  value={
                                     <Text fontSize='sm' fontWeight='medium'>
                                        {submission?.work_hours ? `${submission.work_hours} hrs/week` : 'N/A'}

@@ -2,12 +2,15 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Box, Button, createListCollection, Flex, Icon, Text, useDisclosure } from '@chakra-ui/react';
 import { Suspense } from 'react';
 import { Configure, Index, InstantSearch } from 'react-instantsearch';
-import { SearchBox, SortSelect, Stats } from '@/components/Search';
+import { SearchBox, SortSelect, Stats, UrlSync } from '@/components/Search';
 import { Professor } from '@/components/Professor';
 import { useSearchClient } from '@/helpers';
+import { searchParams } from '@/components/Search/url-state';
 import { INDEX_NAMES } from '@openmario/meilisearch';
+import { PageTitle } from '@/components/common/PageTitle';
 import { useMobile } from '@/hooks';
 import { FilterIcon } from '@/components/icons';
+import z from 'zod';
 
 const sortByCollection = createListCollection({
    items: [
@@ -22,6 +25,7 @@ const sortByCollection = createListCollection({
 });
 
 export const Route = createFileRoute('/professors/')({
+   validateSearch: z.object(searchParams),
    component: ProfessorsPage,
 });
 
@@ -33,6 +37,9 @@ function ProfessorsSearch() {
       <Index indexName={INDEX_NAMES.professors}>
          <Configure hitsPerPage={20} />
          <Flex direction='column' gap={4} w='full' minW={0}>
+            <PageTitle title='Professors'>
+               Ratings, difficulty and what each instructor teaches.
+            </PageTitle>
             {/* Search header */}
             <Flex
                direction={{ base: 'column', sm: 'row' }}
@@ -40,7 +47,7 @@ function ProfessorsSearch() {
                gap={{ base: 3, sm: 4 }}
             >
                <Box flex='1' minWidth='0'>
-                  <SearchBox />
+                  <SearchBox placeholder='Search by name' />
                </Box>
             </Flex>
 
@@ -93,6 +100,7 @@ function ProfessorsSearch() {
          {isMobile && (
             <Professor.Filters open={isFilterOpen} onClose={closeFilter} />
          )}
+         <UrlSync indexName={INDEX_NAMES.professors} />
       </Index>
    );
 }

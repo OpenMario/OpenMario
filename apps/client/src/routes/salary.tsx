@@ -8,16 +8,16 @@ import {
    useDisclosure,
 } from '@chakra-ui/react';
 import { Suspense } from 'react';
-import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router';
+import { createFileRoute, Outlet, type SearchSchemaInput, useRouterState } from '@tanstack/react-router';
 import { Index, InstantSearch } from 'react-instantsearch';
 import { FilterIcon } from '@/components/icons';
 import { Salary } from '@/components/Salary';
-import { SearchBox, SortSelect, Stats } from '@/components/Search';
-import { salarySearchSchema } from './-validator.ts';
+import { SearchBox, SortSelect, Stats, UrlSync } from '@/components/Search';
+import { type SalarySearchSchema, salarySearchSchema } from './-validator.ts';
+import { PageTitle } from '@/components/common/PageTitle';
 import { useMobile } from '@/hooks';
 import { useSearchClient } from '@/helpers';
 import { INDEX_NAMES } from '@openmario/meilisearch';
-import z from 'zod';
 import { SalaryMeiliConfigure } from '@/components/Salary/MeiliConfigure';
 import MeiliBody from '@/components/Salary/DataTable/MeiliBody';
 import { getSubmissionSortIndex } from '@/components/Salary/helpers';
@@ -52,7 +52,9 @@ const sortByCollection = createListCollection({
 
 export const Route = createFileRoute('/salary')({
    beforeLoad: () => ({ getLabel: () => 'Salary' }),
-   validateSearch: z.optional(salarySearchSchema),
+   // Every field has a fallback, so links to /salary may leave any of them out.
+   validateSearch: (search: Partial<SalarySearchSchema> & SearchSchemaInput) =>
+      salarySearchSchema.parse(search),
    component: SalaryPage
 });
 
@@ -65,15 +67,12 @@ function SalarySearch() {
       <Index indexName={INDEX_NAMES.submissions}>
          <SalaryMeiliConfigure query={query} />
          <Flex direction='column' gap={4} w='full' minW={0}>
+            <PageTitle title='Salaries'>
+               Hourly co-op pay, self-reported by Drexel students.
+            </PageTitle>
             <Flex align='center' gap={3} w='full' minW={0}>
-               {isMobile && (
-                  <Button onClick={openFilter} variant='solid' size='sm' flexShrink={0}>
-                     <Icon as={FilterIcon} />
-                     <Text>Filters</Text>
-                  </Button>
-               )}
                <Box flex='1' minWidth='0'>
-                  <SearchBox />
+                  <SearchBox placeholder='Search company, position or city' />
                </Box>
                <Box flexShrink={0}>
                   <Salary.ReportSalaryMenu />
@@ -82,6 +81,10 @@ function SalarySearch() {
 
             {isMobile && (
                <Flex direction='row' width='full' gap={3} justify='space-between'>
+                  <Button onClick={openFilter} variant='outline' size='md' flexShrink={0}>
+                     <Icon as={FilterIcon} />
+                     <Text>Filters</Text>
+                  </Button>
                   <SortSelect
                      sortBy={sortByCollection}
                      syncIndex={getSubmissionSortIndex(query)}
@@ -90,7 +93,6 @@ function SalarySearch() {
             )}
 
             <Salary.DataTable.Filters open={isFilterOpen} onClose={closeFilter} />
-            <Salary.DataTable.Footer />
 
             {!isMobile && (
                <Flex justify='space-between' align='center' gap={3}>
@@ -110,6 +112,7 @@ function SalarySearch() {
 
             <MeiliBody />
          </Flex>
+         <UrlSync indexName={INDEX_NAMES.submissions} syncSort={false} />
       </Index>
    );
 }

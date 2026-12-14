@@ -11,12 +11,20 @@ import ReactDOM from 'react-dom/client';
 import { parse, stringify } from 'jsurl2';
 import { StrictMode } from 'react';
 import './styles.css';
+// TanStack escapes a string only when this does not throw. jsurl2 parses almost anything, so
+// leave readable text and plain numbers alone and escape just what would come back changed.
+const assertNeedsEscaping = (value: string) => {
+   const parsed = parse(value);
+   const isPlainNumber = typeof parsed === 'number' && String(parsed) === value;
+   if (parsed === value || isPlainNumber) throw new Error('Already readable');
+};
+
 const router = createRouter({
    routeTree,
    context: TanStackQueryProvider.getContext(),
    defaultPreload: 'intent',
    scrollRestoration: true,
-   stringifySearch: stringifySearchWith(stringify),
+   stringifySearch: stringifySearchWith(stringify, assertNeedsEscaping),
    parseSearch: parseSearchWith(parse),
    defaultStructuralSharing: true,
    defaultPreloadStaleTime: 0,

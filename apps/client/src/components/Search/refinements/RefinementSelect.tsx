@@ -25,11 +25,14 @@ type RefinementItem = {
 type RefinementSelectProps = {
    attribute: string;
    formatLabel?: (value: string) => string;
+   /** Visible label above the field; the attribute name is the placeholder otherwise. */
+   label?: string;
 } & Partial<ComboboxRootProviderProps>;
 
 export const RefinementSelect = ({
    attribute,
    formatLabel,
+   label,
    ...props
 }: RefinementSelectProps) => {
    const refinements = useRefinementList({ attribute, limit: 25 });
@@ -95,7 +98,7 @@ export const RefinementSelect = ({
    );
 
    const combobox = useCombobox({
-      placeholder,
+      placeholder: label ? 'Any' : placeholder,
       multiple: true,
       openOnClick: true,
       onInputValueChange: ({ inputValue }) => {
@@ -116,6 +119,7 @@ export const RefinementSelect = ({
 
    return (
       <Combobox.RootProvider value={combobox} {...props}>
+         {label && <Combobox.Label>{label}</Combobox.Label>}
          <Combobox.Control>
             <Combobox.Input />
             <Combobox.IndicatorGroup>

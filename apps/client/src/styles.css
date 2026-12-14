@@ -85,67 +85,20 @@ code {
   }
 }
 
-@keyframes landing-fade-up {
+@keyframes landing-coins-drop {
   from {
     opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(-48px);
   }
 }
 
-@keyframes landing-glow-pulse {
-  0%,
-  100% {
-    opacity: 0.7;
-    transform: translateX(-50%) scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(-50%) scale(1.08);
-  }
-}
-
-@keyframes landing-teal-glow {
-  0%,
-  100% {
-    text-shadow: 0 0 24px rgba(45, 212, 191, 0.25);
-  }
-  50% {
-    text-shadow: 0 0 48px rgba(45, 212, 191, 0.5);
-  }
-}
-
-.landing-hero-glow {
-  animation: landing-glow-pulse 6s ease-in-out infinite;
-}
-
-.landing-fade-up {
-  animation: landing-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.landing-fade-up-delay-1 {
-  animation-delay: 0.12s;
-}
-
-.landing-fade-up-delay-2 {
-  animation-delay: 0.24s;
-}
-
-.landing-fade-up-delay-3 {
-  animation-delay: 0.36s;
-}
-
-.landing-drexel-glow {
-  animation: landing-teal-glow 4s ease-in-out infinite;
+.landing-coins {
+  animation: landing-coins-drop 0.5s cubic-bezier(0.3, 0, 0.3, 1) backwards;
+  transition: opacity 0.15s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-hero-glow,
-  .landing-fade-up,
-  .landing-drexel-glow {
+  .landing-coins {
     animation: none;
   }
 }

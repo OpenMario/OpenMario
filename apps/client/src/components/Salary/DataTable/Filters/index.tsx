@@ -19,7 +19,14 @@ export default ({
    }
 
    return (
-      <Drawer.Root open={open} onOpenChange={onClose} placement='start'>
+      <Drawer.Root
+         open={open}
+         onOpenChange={onClose}
+         placement='start'
+         // Unmounting the widgets on close would drop the filters they hold.
+         lazyMount={false}
+         unmountOnExit={false}
+      >
          <Drawer.Backdrop />
          <Drawer.Positioner>
             <Drawer.Content>

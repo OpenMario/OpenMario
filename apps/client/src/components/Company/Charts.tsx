@@ -173,7 +173,7 @@ export function Charts() {
                      <CartesianGrid strokeDasharray='3 3' horizontal={false} stroke={CHART_COLORS.grid} />
                      <XAxis
                         type='number'
-                        tickFormatter={v => `$${(v / 1000).toFixed(0)}k`}
+                        tickFormatter={v => `$${v}`}
                         tick={chartTick(11)}
                         axisLine={false}
                         tickLine={false}

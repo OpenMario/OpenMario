@@ -2,7 +2,6 @@ import { useRefinementList } from 'react-instantsearch';
 import { useEffect, useMemo, useState } from 'react';
 import { capitalizeWords } from '@/helpers';
 import {
-   Badge,
    Box,
    Button,
    Checkbox,
@@ -36,7 +35,7 @@ export const RefinementCheckbox = ({ attribute }: { attribute: string }) => {
       <Box pt={1} pb={2} px={2}>
          <Fieldset.Root size='sm' width='sm'>
             <Field.Root mt={0}>
-               <Field.Label fontSize='md'>{placeholder}</Field.Label>
+               <Field.Label fontSize='sm' fontWeight='semibold'>{placeholder}</Field.Label>
                <Input
                   width='65%'
                   placeholder={`Search ${placeholder.toLowerCase()}...`}
@@ -61,7 +60,9 @@ export const RefinementCheckbox = ({ attribute }: { attribute: string }) => {
                               <Checkbox.Label>
                                  <HStack>
                                     <Text lineClamp={1}>{label}</Text>
-                                    <Badge>{count}</Badge>
+                                    <Text color='fg.muted' fontSize='sm' fontVariantNumeric='tabular-nums'>
+                                       {count.toLocaleString()}
+                                    </Text>
                                  </HStack>
                               </Checkbox.Label>
                            </Tooltip>

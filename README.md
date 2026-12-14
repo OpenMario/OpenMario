@@ -106,29 +106,44 @@ A modern platform for students to share and discover co-op salary information an
 
 ## 🐳 Docker Deployment
 
-### Production Build
+The whole stack (Postgres, Meilisearch, API, frontend, MCP) runs from
+`docker-compose.yml`:
 
-1. **Build the images**
-   ```bash
-   docker compose build
-   ```
+```bash
+cp .env.prod.example .env    # set PUBLIC_URL and the three secrets
+docker compose up -d --build
+```
 
-2. **Start all services**
-   ```bash
-   docker compose up -d
-   ```
+Point your reverse proxy or tunnel for the site at `HTTP_PORT` (default 3000)
+and for MCP at `MCP_PORT` (default 3100). Nothing else is published.
 
-3. **Access the application**
-   - Application: http://localhost:3000
+| Service | Role |
+|---------|------|
+| `client` | Caddy: static frontend, proxies `/api` → `server` and search → `meilisearch` |
+| `server` | Backend API (Bun) |
+| `mcp` | MCP server |
+| `postgres` | Database (volume `postgres-data`) |
+| `meilisearch` | Search engine (volume `meili-data`) |
+| `init` | Runs once per `up`, then exits: creates the schema on an empty database and fills empty search indexes |
 
-### Services
+`PUBLIC_URL` is baked into the frontend, so rebuild after changing it. `init`
+never alters an existing schema; apply schema changes yourself before deploying
+code that needs them.
 
-The Docker setup includes:
-- **server**: Backend API server (Bun)
-- **client**: Frontend with Caddy reverse proxy
-- **postgres**: PostgreSQL database
-- **meilisearch**: Search engine
-- **neo4j**: Graph database
+### Moving existing data in
+
+Restore before the first full `up`, and the search indexes are built from it:
+
+```bash
+docker compose up -d --wait postgres
+docker compose exec -T postgres sh -c \
+  'pg_restore --no-owner --no-privileges --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < openmario.dump
+docker compose up -d --build
+```
+
+If you restore later, rebuild search with
+`docker compose run --rm -e RESEED=1 init`.
 
 ## 📁 Project Structure
 
@@ -152,8 +167,9 @@ openmario/
 │   ├── email/           # Email templates
 │   └── meilisearch/     # Search index definitions
 ├── scripts/
-├── docker-compose.yml
-├── Dockerfile
+├── docker-compose.yml      # production stack
+├── docker-compose.dev.yml  # local Postgres + Meilisearch
+├── prod.*.dockerfile
 └── turbo.json
 ```
 

@@ -9,62 +9,47 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SalaryRouteImport } from './routes/salary'
-import { Route as ProfessorsRouteImport } from './routes/professors'
-import { Route as McpRouteImport } from './routes/mcp'
-import { Route as CoursesRouteImport } from './routes/courses'
-import { Route as CompaniesRouteImport } from './routes/companies'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProfessorsIndexRouteImport } from './routes/professors/index'
+import { Route as CompaniesRouteImport } from './routes/companies'
+import { Route as CoursesRouteImport } from './routes/courses'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as ProfessorsRouteImport } from './routes/professors'
+import { Route as SalaryRouteImport } from './routes/salary'
 import { Route as CompaniesIndexRouteImport } from './routes/companies/index'
-import { Route as SalaryDialogRouteImport } from './routes/salary/_dialog'
-import { Route as ProfessorsProfessor_idRouteImport } from './routes/professors/$professor_id'
-import { Route as CoursesProfileRouteImport } from './routes/courses/profile'
-import { Route as CoursesPlanRouteImport } from './routes/courses/plan'
-import { Route as CoursesExploreRouteImport } from './routes/courses/explore'
 import { Route as CompaniesCompany_idRouteImport } from './routes/companies/$company_id'
-import { Route as CoursesPlanIndexRouteImport } from './routes/courses/plan/index'
+import { Route as CoursesExploreRouteImport } from './routes/courses/explore'
+import { Route as CoursesPlanRouteImport } from './routes/courses/plan'
+import { Route as CoursesProfileRouteImport } from './routes/courses/profile'
+import { Route as ProfessorsIndexRouteImport } from './routes/professors/index'
+import { Route as ProfessorsProfessor_idRouteImport } from './routes/professors/$professor_id'
+import { Route as SalaryDialogRouteImport } from './routes/salary/_dialog'
 import { Route as CompaniesCompany_idIndexRouteImport } from './routes/companies/$company_id/index'
-import { Route as SalaryDialogSubmissionsRouteImport } from './routes/salary/_dialog/submissions'
-import { Route as SalaryDialogDraftsRouteImport } from './routes/salary/_dialog/drafts'
-import { Route as SalaryDialogAutoFillRouteImport } from './routes/salary/_dialog/auto-fill'
-import { Route as CoursesProfileCourse_idRouteImport } from './routes/courses/profile/$course_id'
-import { Route as CoursesPlanScheduleRouteImport } from './routes/courses/plan/schedule'
-import { Route as CoursesPlanProfileRouteImport } from './routes/courses/plan/profile'
-import { Route as CoursesPlanMajorRouteImport } from './routes/courses/plan/major'
-import { Route as CoursesPlanTerm_idRouteImport } from './routes/courses/plan/$term_id'
-import { Route as CoursesExploreCourse_idRouteImport } from './routes/courses/explore/$course_id'
-import { Route as CompaniesCompany_idReviewsRouteImport } from './routes/companies/$company_id/reviews'
-import { Route as CompaniesCompany_idPositionsRouteImport } from './routes/companies/$company_id/positions'
 import { Route as CompaniesCompany_idPosition_idRouteImport } from './routes/companies/$company_id/$position_id'
-import { Route as CoursesPlanScheduleIndexRouteImport } from './routes/courses/plan/schedule/index'
-import { Route as SalaryDialogFormReportRouteImport } from './routes/salary/_dialog/_form/report'
-import { Route as SalaryDialogFormFormRouteImport } from './routes/salary/_dialog/_form/_form'
-import { Route as CoursesPlanScheduleTerm_idRouteImport } from './routes/courses/plan/schedule/$term_id'
-import { Route as CoursesPlanProfileCourse_idRouteImport } from './routes/courses/plan/profile/$course_id'
+import { Route as CompaniesCompany_idPositionsRouteImport } from './routes/companies/$company_id/positions'
+import { Route as CompaniesCompany_idReviewsRouteImport } from './routes/companies/$company_id/reviews'
+import { Route as CoursesExploreCourse_idRouteImport } from './routes/courses/explore/$course_id'
+import { Route as CoursesPlanIndexRouteImport } from './routes/courses/plan/index'
+import { Route as CoursesPlanTerm_idRouteImport } from './routes/courses/plan/$term_id'
+import { Route as CoursesPlanMajorRouteImport } from './routes/courses/plan/major'
+import { Route as CoursesPlanProfileRouteImport } from './routes/courses/plan/profile'
+import { Route as CoursesPlanScheduleRouteImport } from './routes/courses/plan/schedule'
+import { Route as CoursesProfileCourse_idRouteImport } from './routes/courses/profile/$course_id'
+import { Route as SalaryDialogAutoFillRouteImport } from './routes/salary/_dialog/auto-fill'
+import { Route as SalaryDialogDraftsRouteImport } from './routes/salary/_dialog/drafts'
+import { Route as SalaryDialogSubmissionsRouteImport } from './routes/salary/_dialog/submissions'
 import { Route as CoursesPlanTerm_idCourse_idRouteImport } from './routes/courses/plan/$term_id/$course_id'
-import { Route as SalaryDialogFormReportedKeyRouteImport } from './routes/salary/_dialog/_form/reported.$key'
-import { Route as SalaryDialogFormReportChar123IdxChar125RouteImport } from './routes/salary/_dialog/_form/report.{-$idx}'
+import { Route as CoursesPlanProfileCourse_idRouteImport } from './routes/courses/plan/profile/$course_id'
+import { Route as CoursesPlanScheduleIndexRouteImport } from './routes/courses/plan/schedule/index'
+import { Route as CoursesPlanScheduleTerm_idRouteImport } from './routes/courses/plan/schedule/$term_id'
+import { Route as SalaryDialogFormFormRouteImport } from './routes/salary/_dialog/_form/_form'
+import { Route as SalaryDialogFormReportRouteImport } from './routes/salary/_dialog/_form/report'
 import { Route as CoursesPlanScheduleTerm_idCourse_idRouteImport } from './routes/courses/plan/schedule/$term_id/$course_id'
+import { Route as SalaryDialogFormReportChar123IdxChar125RouteImport } from './routes/salary/_dialog/_form/report.{-$idx}'
+import { Route as SalaryDialogFormReportedKeyRouteImport } from './routes/salary/_dialog/_form/reported.$key'
 
-const SalaryRoute = SalaryRouteImport.update({
-  id: '/salary',
-  path: '/salary',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfessorsRoute = ProfessorsRouteImport.update({
-  id: '/professors',
-  path: '/professors',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoursesRoute = CoursesRouteImport.update({
-  id: '/courses',
-  path: '/courses',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompaniesRoute = CompaniesRouteImport.update({
@@ -72,33 +57,39 @@ const CompaniesRoute = CompaniesRouteImport.update({
   path: '/companies',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const CoursesRoute = CoursesRouteImport.update({
+  id: '/courses',
+  path: '/courses',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProfessorsIndexRoute = ProfessorsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ProfessorsRoute,
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfessorsRoute = ProfessorsRouteImport.update({
+  id: '/professors',
+  path: '/professors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalaryRoute = SalaryRouteImport.update({
+  id: '/salary',
+  path: '/salary',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CompaniesIndexRoute = CompaniesIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => CompaniesRoute,
 } as any)
-const SalaryDialogRoute = SalaryDialogRouteImport.update({
-  id: '/_dialog',
-  getParentRoute: () => SalaryRoute,
+const CompaniesCompany_idRoute = CompaniesCompany_idRouteImport.update({
+  id: '/$company_id',
+  path: '/$company_id',
+  getParentRoute: () => CompaniesRoute,
 } as any)
-const ProfessorsProfessor_idRoute = ProfessorsProfessor_idRouteImport.update({
-  id: '/$professor_id',
-  path: '/$professor_id',
-  getParentRoute: () => ProfessorsRoute,
-} as any)
-const CoursesProfileRoute = CoursesProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
+const CoursesExploreRoute = CoursesExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
   getParentRoute: () => CoursesRoute,
 } as any)
 const CoursesPlanRoute = CoursesPlanRouteImport.update({
@@ -106,82 +97,29 @@ const CoursesPlanRoute = CoursesPlanRouteImport.update({
   path: '/plan',
   getParentRoute: () => CoursesRoute,
 } as any)
-const CoursesExploreRoute = CoursesExploreRouteImport.update({
-  id: '/explore',
-  path: '/explore',
+const CoursesProfileRoute = CoursesProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => CoursesRoute,
 } as any)
-const CompaniesCompany_idRoute = CompaniesCompany_idRouteImport.update({
-  id: '/$company_id',
-  path: '/$company_id',
-  getParentRoute: () => CompaniesRoute,
-} as any)
-const CoursesPlanIndexRoute = CoursesPlanIndexRouteImport.update({
+const ProfessorsIndexRoute = ProfessorsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => CoursesPlanRoute,
+  getParentRoute: () => ProfessorsRoute,
+} as any)
+const ProfessorsProfessor_idRoute = ProfessorsProfessor_idRouteImport.update({
+  id: '/$professor_id',
+  path: '/$professor_id',
+  getParentRoute: () => ProfessorsRoute,
+} as any)
+const SalaryDialogRoute = SalaryDialogRouteImport.update({
+  id: '/_dialog',
+  getParentRoute: () => SalaryRoute,
 } as any)
 const CompaniesCompany_idIndexRoute =
   CompaniesCompany_idIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => CompaniesCompany_idRoute,
-  } as any)
-const SalaryDialogSubmissionsRoute = SalaryDialogSubmissionsRouteImport.update({
-  id: '/submissions',
-  path: '/submissions',
-  getParentRoute: () => SalaryDialogRoute,
-} as any)
-const SalaryDialogDraftsRoute = SalaryDialogDraftsRouteImport.update({
-  id: '/drafts',
-  path: '/drafts',
-  getParentRoute: () => SalaryDialogRoute,
-} as any)
-const SalaryDialogAutoFillRoute = SalaryDialogAutoFillRouteImport.update({
-  id: '/auto-fill',
-  path: '/auto-fill',
-  getParentRoute: () => SalaryDialogRoute,
-} as any)
-const CoursesProfileCourse_idRoute = CoursesProfileCourse_idRouteImport.update({
-  id: '/$course_id',
-  path: '/$course_id',
-  getParentRoute: () => CoursesProfileRoute,
-} as any)
-const CoursesPlanScheduleRoute = CoursesPlanScheduleRouteImport.update({
-  id: '/schedule',
-  path: '/schedule',
-  getParentRoute: () => CoursesPlanRoute,
-} as any)
-const CoursesPlanProfileRoute = CoursesPlanProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => CoursesPlanRoute,
-} as any)
-const CoursesPlanMajorRoute = CoursesPlanMajorRouteImport.update({
-  id: '/major',
-  path: '/major',
-  getParentRoute: () => CoursesPlanRoute,
-} as any)
-const CoursesPlanTerm_idRoute = CoursesPlanTerm_idRouteImport.update({
-  id: '/$term_id',
-  path: '/$term_id',
-  getParentRoute: () => CoursesPlanRoute,
-} as any)
-const CoursesExploreCourse_idRoute = CoursesExploreCourse_idRouteImport.update({
-  id: '/$course_id',
-  path: '/$course_id',
-  getParentRoute: () => CoursesExploreRoute,
-} as any)
-const CompaniesCompany_idReviewsRoute =
-  CompaniesCompany_idReviewsRouteImport.update({
-    id: '/reviews',
-    path: '/reviews',
-    getParentRoute: () => CompaniesCompany_idRoute,
-  } as any)
-const CompaniesCompany_idPositionsRoute =
-  CompaniesCompany_idPositionsRouteImport.update({
-    id: '/positions',
-    path: '/positions',
     getParentRoute: () => CompaniesCompany_idRoute,
   } as any)
 const CompaniesCompany_idPosition_idRoute =
@@ -190,26 +128,73 @@ const CompaniesCompany_idPosition_idRoute =
     path: '/$position_id',
     getParentRoute: () => CompaniesCompany_idRoute,
   } as any)
-const CoursesPlanScheduleIndexRoute =
-  CoursesPlanScheduleIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => CoursesPlanScheduleRoute,
+const CompaniesCompany_idPositionsRoute =
+  CompaniesCompany_idPositionsRouteImport.update({
+    id: '/positions',
+    path: '/positions',
+    getParentRoute: () => CompaniesCompany_idRoute,
   } as any)
-const SalaryDialogFormReportRoute = SalaryDialogFormReportRouteImport.update({
-  id: '/_form/report',
-  path: '/report',
+const CompaniesCompany_idReviewsRoute =
+  CompaniesCompany_idReviewsRouteImport.update({
+    id: '/reviews',
+    path: '/reviews',
+    getParentRoute: () => CompaniesCompany_idRoute,
+  } as any)
+const CoursesExploreCourse_idRoute = CoursesExploreCourse_idRouteImport.update({
+  id: '/$course_id',
+  path: '/$course_id',
+  getParentRoute: () => CoursesExploreRoute,
+} as any)
+const CoursesPlanIndexRoute = CoursesPlanIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CoursesPlanRoute,
+} as any)
+const CoursesPlanTerm_idRoute = CoursesPlanTerm_idRouteImport.update({
+  id: '/$term_id',
+  path: '/$term_id',
+  getParentRoute: () => CoursesPlanRoute,
+} as any)
+const CoursesPlanMajorRoute = CoursesPlanMajorRouteImport.update({
+  id: '/major',
+  path: '/major',
+  getParentRoute: () => CoursesPlanRoute,
+} as any)
+const CoursesPlanProfileRoute = CoursesPlanProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => CoursesPlanRoute,
+} as any)
+const CoursesPlanScheduleRoute = CoursesPlanScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => CoursesPlanRoute,
+} as any)
+const CoursesProfileCourse_idRoute = CoursesProfileCourse_idRouteImport.update({
+  id: '/$course_id',
+  path: '/$course_id',
+  getParentRoute: () => CoursesProfileRoute,
+} as any)
+const SalaryDialogAutoFillRoute = SalaryDialogAutoFillRouteImport.update({
+  id: '/auto-fill',
+  path: '/auto-fill',
   getParentRoute: () => SalaryDialogRoute,
 } as any)
-const SalaryDialogFormFormRoute = SalaryDialogFormFormRouteImport.update({
-  id: '/_form/_form',
+const SalaryDialogDraftsRoute = SalaryDialogDraftsRouteImport.update({
+  id: '/drafts',
+  path: '/drafts',
   getParentRoute: () => SalaryDialogRoute,
 } as any)
-const CoursesPlanScheduleTerm_idRoute =
-  CoursesPlanScheduleTerm_idRouteImport.update({
-    id: '/$term_id',
-    path: '/$term_id',
-    getParentRoute: () => CoursesPlanScheduleRoute,
+const SalaryDialogSubmissionsRoute = SalaryDialogSubmissionsRouteImport.update({
+  id: '/submissions',
+  path: '/submissions',
+  getParentRoute: () => SalaryDialogRoute,
+} as any)
+const CoursesPlanTerm_idCourse_idRoute =
+  CoursesPlanTerm_idCourse_idRouteImport.update({
+    id: '/$course_id',
+    path: '/$course_id',
+    getParentRoute: () => CoursesPlanTerm_idRoute,
   } as any)
 const CoursesPlanProfileCourse_idRoute =
   CoursesPlanProfileCourse_idRouteImport.update({
@@ -217,17 +202,32 @@ const CoursesPlanProfileCourse_idRoute =
     path: '/$course_id',
     getParentRoute: () => CoursesPlanProfileRoute,
   } as any)
-const CoursesPlanTerm_idCourse_idRoute =
-  CoursesPlanTerm_idCourse_idRouteImport.update({
+const CoursesPlanScheduleIndexRoute =
+  CoursesPlanScheduleIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => CoursesPlanScheduleRoute,
+  } as any)
+const CoursesPlanScheduleTerm_idRoute =
+  CoursesPlanScheduleTerm_idRouteImport.update({
+    id: '/$term_id',
+    path: '/$term_id',
+    getParentRoute: () => CoursesPlanScheduleRoute,
+  } as any)
+const SalaryDialogFormFormRoute = SalaryDialogFormFormRouteImport.update({
+  id: '/_form/_form',
+  getParentRoute: () => SalaryDialogRoute,
+} as any)
+const SalaryDialogFormReportRoute = SalaryDialogFormReportRouteImport.update({
+  id: '/_form/report',
+  path: '/report',
+  getParentRoute: () => SalaryDialogRoute,
+} as any)
+const CoursesPlanScheduleTerm_idCourse_idRoute =
+  CoursesPlanScheduleTerm_idCourse_idRouteImport.update({
     id: '/$course_id',
     path: '/$course_id',
-    getParentRoute: () => CoursesPlanTerm_idRoute,
-  } as any)
-const SalaryDialogFormReportedKeyRoute =
-  SalaryDialogFormReportedKeyRouteImport.update({
-    id: '/_form/reported/$key',
-    path: '/reported/$key',
-    getParentRoute: () => SalaryDialogRoute,
+    getParentRoute: () => CoursesPlanScheduleTerm_idRoute,
   } as any)
 const SalaryDialogFormReportChar123IdxChar125Route =
   SalaryDialogFormReportChar123IdxChar125RouteImport.update({
@@ -235,11 +235,11 @@ const SalaryDialogFormReportChar123IdxChar125Route =
     path: '/{-$idx}',
     getParentRoute: () => SalaryDialogFormReportRoute,
   } as any)
-const CoursesPlanScheduleTerm_idCourse_idRoute =
-  CoursesPlanScheduleTerm_idCourse_idRouteImport.update({
-    id: '/$course_id',
-    path: '/$course_id',
-    getParentRoute: () => CoursesPlanScheduleTerm_idRoute,
+const SalaryDialogFormReportedKeyRoute =
+  SalaryDialogFormReportedKeyRouteImport.update({
+    id: '/_form/reported/$key',
+    path: '/reported/$key',
+    getParentRoute: () => SalaryDialogRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -248,7 +248,7 @@ export interface FileRoutesByFullPath {
   '/courses': typeof CoursesRouteWithChildren
   '/mcp': typeof McpRoute
   '/professors': typeof ProfessorsRouteWithChildren
-  '/salary': typeof SalaryDialogFormFormRoute
+  '/salary': typeof SalaryRouteWithChildren
   '/companies/$company_id': typeof CompaniesCompany_idRouteWithChildren
   '/courses/explore': typeof CoursesExploreRouteWithChildren
   '/courses/plan': typeof CoursesPlanRouteWithChildren
@@ -283,7 +283,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/courses': typeof CoursesRouteWithChildren
   '/mcp': typeof McpRoute
-  '/salary': typeof SalaryDialogFormFormRoute
+  '/salary': typeof SalaryRouteWithChildren
   '/courses/explore': typeof CoursesExploreRouteWithChildren
   '/courses/profile': typeof CoursesProfileRouteWithChildren
   '/professors/$professor_id': typeof ProfessorsProfessor_idRoute
@@ -473,32 +473,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/salary': {
-      id: '/salary'
-      path: '/salary'
-      fullPath: '/salary'
-      preLoaderRoute: typeof SalaryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/professors': {
-      id: '/professors'
-      path: '/professors'
-      fullPath: '/professors'
-      preLoaderRoute: typeof ProfessorsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/courses': {
-      id: '/courses'
-      path: '/courses'
-      fullPath: '/courses'
-      preLoaderRoute: typeof CoursesRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/companies': {
@@ -508,19 +487,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompaniesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/courses': {
+      id: '/courses'
+      path: '/courses'
+      fullPath: '/courses'
+      preLoaderRoute: typeof CoursesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/professors/': {
-      id: '/professors/'
-      path: '/'
-      fullPath: '/professors/'
-      preLoaderRoute: typeof ProfessorsIndexRouteImport
-      parentRoute: typeof ProfessorsRoute
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/professors': {
+      id: '/professors'
+      path: '/professors'
+      fullPath: '/professors'
+      preLoaderRoute: typeof ProfessorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/salary': {
+      id: '/salary'
+      path: '/salary'
+      fullPath: '/salary'
+      preLoaderRoute: typeof SalaryRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/companies/': {
       id: '/companies/'
@@ -529,25 +522,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompaniesIndexRouteImport
       parentRoute: typeof CompaniesRoute
     }
-    '/salary/_dialog': {
-      id: '/salary/_dialog'
-      path: ''
-      fullPath: '/salary'
-      preLoaderRoute: typeof SalaryDialogRouteImport
-      parentRoute: typeof SalaryRoute
+    '/companies/$company_id': {
+      id: '/companies/$company_id'
+      path: '/$company_id'
+      fullPath: '/companies/$company_id'
+      preLoaderRoute: typeof CompaniesCompany_idRouteImport
+      parentRoute: typeof CompaniesRoute
     }
-    '/professors/$professor_id': {
-      id: '/professors/$professor_id'
-      path: '/$professor_id'
-      fullPath: '/professors/$professor_id'
-      preLoaderRoute: typeof ProfessorsProfessor_idRouteImport
-      parentRoute: typeof ProfessorsRoute
-    }
-    '/courses/profile': {
-      id: '/courses/profile'
-      path: '/profile'
-      fullPath: '/courses/profile'
-      preLoaderRoute: typeof CoursesProfileRouteImport
+    '/courses/explore': {
+      id: '/courses/explore'
+      path: '/explore'
+      fullPath: '/courses/explore'
+      preLoaderRoute: typeof CoursesExploreRouteImport
       parentRoute: typeof CoursesRoute
     }
     '/courses/plan': {
@@ -557,109 +543,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesPlanRouteImport
       parentRoute: typeof CoursesRoute
     }
-    '/courses/explore': {
-      id: '/courses/explore'
-      path: '/explore'
-      fullPath: '/courses/explore'
-      preLoaderRoute: typeof CoursesExploreRouteImport
+    '/courses/profile': {
+      id: '/courses/profile'
+      path: '/profile'
+      fullPath: '/courses/profile'
+      preLoaderRoute: typeof CoursesProfileRouteImport
       parentRoute: typeof CoursesRoute
     }
-    '/companies/$company_id': {
-      id: '/companies/$company_id'
-      path: '/$company_id'
-      fullPath: '/companies/$company_id'
-      preLoaderRoute: typeof CompaniesCompany_idRouteImport
-      parentRoute: typeof CompaniesRoute
-    }
-    '/courses/plan/': {
-      id: '/courses/plan/'
+    '/professors/': {
+      id: '/professors/'
       path: '/'
-      fullPath: '/courses/plan/'
-      preLoaderRoute: typeof CoursesPlanIndexRouteImport
-      parentRoute: typeof CoursesPlanRoute
+      fullPath: '/professors/'
+      preLoaderRoute: typeof ProfessorsIndexRouteImport
+      parentRoute: typeof ProfessorsRoute
+    }
+    '/professors/$professor_id': {
+      id: '/professors/$professor_id'
+      path: '/$professor_id'
+      fullPath: '/professors/$professor_id'
+      preLoaderRoute: typeof ProfessorsProfessor_idRouteImport
+      parentRoute: typeof ProfessorsRoute
+    }
+    '/salary/_dialog': {
+      id: '/salary/_dialog'
+      path: ''
+      fullPath: '/salary'
+      preLoaderRoute: typeof SalaryDialogRouteImport
+      parentRoute: typeof SalaryRoute
     }
     '/companies/$company_id/': {
       id: '/companies/$company_id/'
       path: '/'
       fullPath: '/companies/$company_id/'
       preLoaderRoute: typeof CompaniesCompany_idIndexRouteImport
-      parentRoute: typeof CompaniesCompany_idRoute
-    }
-    '/salary/_dialog/submissions': {
-      id: '/salary/_dialog/submissions'
-      path: '/submissions'
-      fullPath: '/salary/submissions'
-      preLoaderRoute: typeof SalaryDialogSubmissionsRouteImport
-      parentRoute: typeof SalaryDialogRoute
-    }
-    '/salary/_dialog/drafts': {
-      id: '/salary/_dialog/drafts'
-      path: '/drafts'
-      fullPath: '/salary/drafts'
-      preLoaderRoute: typeof SalaryDialogDraftsRouteImport
-      parentRoute: typeof SalaryDialogRoute
-    }
-    '/salary/_dialog/auto-fill': {
-      id: '/salary/_dialog/auto-fill'
-      path: '/auto-fill'
-      fullPath: '/salary/auto-fill'
-      preLoaderRoute: typeof SalaryDialogAutoFillRouteImport
-      parentRoute: typeof SalaryDialogRoute
-    }
-    '/courses/profile/$course_id': {
-      id: '/courses/profile/$course_id'
-      path: '/$course_id'
-      fullPath: '/courses/profile/$course_id'
-      preLoaderRoute: typeof CoursesProfileCourse_idRouteImport
-      parentRoute: typeof CoursesProfileRoute
-    }
-    '/courses/plan/schedule': {
-      id: '/courses/plan/schedule'
-      path: '/schedule'
-      fullPath: '/courses/plan/schedule'
-      preLoaderRoute: typeof CoursesPlanScheduleRouteImport
-      parentRoute: typeof CoursesPlanRoute
-    }
-    '/courses/plan/profile': {
-      id: '/courses/plan/profile'
-      path: '/profile'
-      fullPath: '/courses/plan/profile'
-      preLoaderRoute: typeof CoursesPlanProfileRouteImport
-      parentRoute: typeof CoursesPlanRoute
-    }
-    '/courses/plan/major': {
-      id: '/courses/plan/major'
-      path: '/major'
-      fullPath: '/courses/plan/major'
-      preLoaderRoute: typeof CoursesPlanMajorRouteImport
-      parentRoute: typeof CoursesPlanRoute
-    }
-    '/courses/plan/$term_id': {
-      id: '/courses/plan/$term_id'
-      path: '/$term_id'
-      fullPath: '/courses/plan/$term_id'
-      preLoaderRoute: typeof CoursesPlanTerm_idRouteImport
-      parentRoute: typeof CoursesPlanRoute
-    }
-    '/courses/explore/$course_id': {
-      id: '/courses/explore/$course_id'
-      path: '/$course_id'
-      fullPath: '/courses/explore/$course_id'
-      preLoaderRoute: typeof CoursesExploreCourse_idRouteImport
-      parentRoute: typeof CoursesExploreRoute
-    }
-    '/companies/$company_id/reviews': {
-      id: '/companies/$company_id/reviews'
-      path: '/reviews'
-      fullPath: '/companies/$company_id/reviews'
-      preLoaderRoute: typeof CompaniesCompany_idReviewsRouteImport
-      parentRoute: typeof CompaniesCompany_idRoute
-    }
-    '/companies/$company_id/positions': {
-      id: '/companies/$company_id/positions'
-      path: '/positions'
-      fullPath: '/companies/$company_id/positions'
-      preLoaderRoute: typeof CompaniesCompany_idPositionsRouteImport
       parentRoute: typeof CompaniesCompany_idRoute
     }
     '/companies/$company_id/$position_id': {
@@ -669,40 +585,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompaniesCompany_idPosition_idRouteImport
       parentRoute: typeof CompaniesCompany_idRoute
     }
-    '/courses/plan/schedule/': {
-      id: '/courses/plan/schedule/'
-      path: '/'
-      fullPath: '/courses/plan/schedule/'
-      preLoaderRoute: typeof CoursesPlanScheduleIndexRouteImport
-      parentRoute: typeof CoursesPlanScheduleRoute
+    '/companies/$company_id/positions': {
+      id: '/companies/$company_id/positions'
+      path: '/positions'
+      fullPath: '/companies/$company_id/positions'
+      preLoaderRoute: typeof CompaniesCompany_idPositionsRouteImport
+      parentRoute: typeof CompaniesCompany_idRoute
     }
-    '/salary/_dialog/_form/report': {
-      id: '/salary/_dialog/_form/report'
-      path: '/report'
-      fullPath: '/salary/report'
-      preLoaderRoute: typeof SalaryDialogFormReportRouteImport
-      parentRoute: typeof SalaryDialogRoute
+    '/companies/$company_id/reviews': {
+      id: '/companies/$company_id/reviews'
+      path: '/reviews'
+      fullPath: '/companies/$company_id/reviews'
+      preLoaderRoute: typeof CompaniesCompany_idReviewsRouteImport
+      parentRoute: typeof CompaniesCompany_idRoute
     }
-    '/salary/_dialog/_form/_form': {
-      id: '/salary/_dialog/_form/_form'
-      path: ''
-      fullPath: '/salary'
-      preLoaderRoute: typeof SalaryDialogFormFormRouteImport
-      parentRoute: typeof SalaryDialogRoute
-    }
-    '/courses/plan/schedule/$term_id': {
-      id: '/courses/plan/schedule/$term_id'
-      path: '/$term_id'
-      fullPath: '/courses/plan/schedule/$term_id'
-      preLoaderRoute: typeof CoursesPlanScheduleTerm_idRouteImport
-      parentRoute: typeof CoursesPlanScheduleRoute
-    }
-    '/courses/plan/profile/$course_id': {
-      id: '/courses/plan/profile/$course_id'
+    '/courses/explore/$course_id': {
+      id: '/courses/explore/$course_id'
       path: '/$course_id'
-      fullPath: '/courses/plan/profile/$course_id'
-      preLoaderRoute: typeof CoursesPlanProfileCourse_idRouteImport
-      parentRoute: typeof CoursesPlanProfileRoute
+      fullPath: '/courses/explore/$course_id'
+      preLoaderRoute: typeof CoursesExploreCourse_idRouteImport
+      parentRoute: typeof CoursesExploreRoute
+    }
+    '/courses/plan/': {
+      id: '/courses/plan/'
+      path: '/'
+      fullPath: '/courses/plan/'
+      preLoaderRoute: typeof CoursesPlanIndexRouteImport
+      parentRoute: typeof CoursesPlanRoute
+    }
+    '/courses/plan/$term_id': {
+      id: '/courses/plan/$term_id'
+      path: '/$term_id'
+      fullPath: '/courses/plan/$term_id'
+      preLoaderRoute: typeof CoursesPlanTerm_idRouteImport
+      parentRoute: typeof CoursesPlanRoute
+    }
+    '/courses/plan/major': {
+      id: '/courses/plan/major'
+      path: '/major'
+      fullPath: '/courses/plan/major'
+      preLoaderRoute: typeof CoursesPlanMajorRouteImport
+      parentRoute: typeof CoursesPlanRoute
+    }
+    '/courses/plan/profile': {
+      id: '/courses/plan/profile'
+      path: '/profile'
+      fullPath: '/courses/plan/profile'
+      preLoaderRoute: typeof CoursesPlanProfileRouteImport
+      parentRoute: typeof CoursesPlanRoute
+    }
+    '/courses/plan/schedule': {
+      id: '/courses/plan/schedule'
+      path: '/schedule'
+      fullPath: '/courses/plan/schedule'
+      preLoaderRoute: typeof CoursesPlanScheduleRouteImport
+      parentRoute: typeof CoursesPlanRoute
+    }
+    '/courses/profile/$course_id': {
+      id: '/courses/profile/$course_id'
+      path: '/$course_id'
+      fullPath: '/courses/profile/$course_id'
+      preLoaderRoute: typeof CoursesProfileCourse_idRouteImport
+      parentRoute: typeof CoursesProfileRoute
+    }
+    '/salary/_dialog/auto-fill': {
+      id: '/salary/_dialog/auto-fill'
+      path: '/auto-fill'
+      fullPath: '/salary/auto-fill'
+      preLoaderRoute: typeof SalaryDialogAutoFillRouteImport
+      parentRoute: typeof SalaryDialogRoute
+    }
+    '/salary/_dialog/drafts': {
+      id: '/salary/_dialog/drafts'
+      path: '/drafts'
+      fullPath: '/salary/drafts'
+      preLoaderRoute: typeof SalaryDialogDraftsRouteImport
+      parentRoute: typeof SalaryDialogRoute
+    }
+    '/salary/_dialog/submissions': {
+      id: '/salary/_dialog/submissions'
+      path: '/submissions'
+      fullPath: '/salary/submissions'
+      preLoaderRoute: typeof SalaryDialogSubmissionsRouteImport
+      parentRoute: typeof SalaryDialogRoute
     }
     '/courses/plan/$term_id/$course_id': {
       id: '/courses/plan/$term_id/$course_id'
@@ -711,12 +676,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesPlanTerm_idCourse_idRouteImport
       parentRoute: typeof CoursesPlanTerm_idRoute
     }
-    '/salary/_dialog/_form/reported/$key': {
-      id: '/salary/_dialog/_form/reported/$key'
-      path: '/reported/$key'
-      fullPath: '/salary/reported/$key'
-      preLoaderRoute: typeof SalaryDialogFormReportedKeyRouteImport
+    '/courses/plan/profile/$course_id': {
+      id: '/courses/plan/profile/$course_id'
+      path: '/$course_id'
+      fullPath: '/courses/plan/profile/$course_id'
+      preLoaderRoute: typeof CoursesPlanProfileCourse_idRouteImport
+      parentRoute: typeof CoursesPlanProfileRoute
+    }
+    '/courses/plan/schedule/': {
+      id: '/courses/plan/schedule/'
+      path: '/'
+      fullPath: '/courses/plan/schedule/'
+      preLoaderRoute: typeof CoursesPlanScheduleIndexRouteImport
+      parentRoute: typeof CoursesPlanScheduleRoute
+    }
+    '/courses/plan/schedule/$term_id': {
+      id: '/courses/plan/schedule/$term_id'
+      path: '/$term_id'
+      fullPath: '/courses/plan/schedule/$term_id'
+      preLoaderRoute: typeof CoursesPlanScheduleTerm_idRouteImport
+      parentRoute: typeof CoursesPlanScheduleRoute
+    }
+    '/salary/_dialog/_form/_form': {
+      id: '/salary/_dialog/_form/_form'
+      path: ''
+      fullPath: '/salary'
+      preLoaderRoute: typeof SalaryDialogFormFormRouteImport
       parentRoute: typeof SalaryDialogRoute
+    }
+    '/salary/_dialog/_form/report': {
+      id: '/salary/_dialog/_form/report'
+      path: '/report'
+      fullPath: '/salary/report'
+      preLoaderRoute: typeof SalaryDialogFormReportRouteImport
+      parentRoute: typeof SalaryDialogRoute
+    }
+    '/courses/plan/schedule/$term_id/$course_id': {
+      id: '/courses/plan/schedule/$term_id/$course_id'
+      path: '/$course_id'
+      fullPath: '/courses/plan/schedule/$term_id/$course_id'
+      preLoaderRoute: typeof CoursesPlanScheduleTerm_idCourse_idRouteImport
+      parentRoute: typeof CoursesPlanScheduleTerm_idRoute
     }
     '/salary/_dialog/_form/report/{-$idx}': {
       id: '/salary/_dialog/_form/report/{-$idx}'
@@ -725,12 +725,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SalaryDialogFormReportChar123IdxChar125RouteImport
       parentRoute: typeof SalaryDialogFormReportRoute
     }
-    '/courses/plan/schedule/$term_id/$course_id': {
-      id: '/courses/plan/schedule/$term_id/$course_id'
-      path: '/$course_id'
-      fullPath: '/courses/plan/schedule/$term_id/$course_id'
-      preLoaderRoute: typeof CoursesPlanScheduleTerm_idCourse_idRouteImport
-      parentRoute: typeof CoursesPlanScheduleTerm_idRoute
+    '/salary/_dialog/_form/reported/$key': {
+      id: '/salary/_dialog/_form/reported/$key'
+      path: '/reported/$key'
+      fullPath: '/salary/reported/$key'
+      preLoaderRoute: typeof SalaryDialogFormReportedKeyRouteImport
+      parentRoute: typeof SalaryDialogRoute
     }
   }
 }

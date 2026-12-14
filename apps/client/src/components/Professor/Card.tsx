@@ -1,207 +1,116 @@
-import { Badge, Box, Card, Flex, Grid, HStack, Separator, Span, Text } from '@chakra-ui/react';
+import { Box, Flex, Grid, Text } from '@chakra-ui/react';
 import { StarIcon } from '@/components/icons';
 import type { ProfessorListItem } from './types';
 
 const ratingMeta = (rating: number | null) => {
-   if (rating === null) return { color: 'gray.400', label: '—' };
-   if (rating >= 4) return { color: 'green.500', label: `${rating}` };
-   if (rating >= 3) return { color: 'yellow.500', label: `${rating}` };
-   return { color: 'red.500', label: `${rating}` };
+   if (rating === null) return { color: 'fg.subtle', label: '–' };
+   const label = Number(rating).toFixed(1);
+   if (rating >= 4) return { color: 'green.fg', label };
+   if (rating >= 3) return { color: 'yellow.fg', label };
+   return { color: 'red.fg', label };
 };
 
 /** Easier (green) → harder (red), aligned with professor detail badges */
-const difficultyValueColor = (diff: number | null) => {
-   if (diff == null) return 'fg.muted';
-   if (diff <= 2.5) return 'green.500';
-   if (diff <= 3.5) return 'yellow.500';
-   return 'red.500';
+const difficultyColor = (diff: number | null) => {
+   if (diff == null) return 'fg.subtle';
+   if (diff <= 2.5) return 'green.fg';
+   if (diff <= 3.5) return 'yellow.fg';
+   return 'red.fg';
 };
 
-type StatRow = {
-   label: string;
-   value: string | number;
-   /** When set, used for the stat value `Text` (e.g. difficulty heat map) */
-   valueColor?: string;
-};
+const MAX_SUBJECTS = 4;
 
-const STATS = (prof: ProfessorListItem): StatRow[] => [
-   {
-      label: 'Difficulty',
-      value: prof.avg_difficulty != null ? Number(prof.avg_difficulty).toFixed(1) : '—',
-      valueColor: difficultyValueColor(prof.avg_difficulty),
-   },
-   { label: 'Ratings', value: prof.num_ratings ?? 0 },
-   { label: 'Sections', value: prof.total_sections_taught },
-   { label: 'Courses', value: prof.total_courses_taught },
-];
-
-export function ProfessorCard({ prof, onClick }: { prof: ProfessorListItem; onClick: () => void }) {
+export function ProfessorCard({
+   prof,
+   onClick
+}: {
+   prof: ProfessorListItem;
+   onClick: () => void;
+}) {
    const rating = ratingMeta(prof.avg_rating);
-   const stats = STATS(prof);
+   const subjects = (prof.subjects_taught ?? []).filter((s): s is string =>
+      Boolean(s?.trim())
+   );
+   const extraSubjects = subjects.length - MAX_SUBJECTS;
+   const subtitle = [
+      prof.department ?? 'Unknown department',
+      subjects.slice(0, MAX_SUBJECTS).join(', ') +
+         (extraSubjects > 0 ? ` +${extraSubjects}` : '')
+   ]
+      .filter(Boolean)
+      .join(' · ');
+
+   const stats = [
+      {
+         label: 'Difficulty',
+         value:
+            prof.avg_difficulty != null
+               ? Number(prof.avg_difficulty).toFixed(1)
+               : '–',
+         color: difficultyColor(prof.avg_difficulty)
+      },
+      { label: 'Ratings', value: prof.num_ratings ?? 0, color: 'fg' },
+      { label: 'Sections', value: prof.total_sections_taught, color: 'fg' },
+      { label: 'Courses', value: prof.total_courses_taught, color: 'fg' }
+   ];
 
    return (
-      <Card.Root
-         variant='outline'
-         borderRadius='md'
+      <Grid
          cursor='pointer'
          onClick={onClick}
-         borderColor='border.subtle'
          w='full'
-         boxShadow='none'
-         _hover={{
-            borderColor: 'border.emphasized',
-            transform: 'none',
-            boxShadow: 'none',
+         templateColumns={{
+            base: '64px minmax(0, 1fr)',
+            xl: '64px minmax(0, 1fr) repeat(4, 76px)'
          }}
-         transition='border-color 120ms ease'
+         columnGap={4}
+         rowGap={3}
+         alignItems='center'
+         px={3}
+         py={4}
+         borderTopWidth='1px'
+         fontVariantNumeric='tabular-nums'
+         transition='background-color 0.15s'
+         _hover={{ bg: 'bg.subtle' }}
       >
-         <Card.Body
-            py={{ base: 4, md: 5 }}
-            pl={{ base: 7, md: 9 }}
-            pr={{ base: 5, md: 6 }}
+         <Flex align='center' gap={1.5} color={rating.color}>
+            <Text
+               fontSize='2xl'
+               fontWeight='bold'
+               letterSpacing='-0.02em'
+               lineHeight='1.1'
+            >
+               {rating.label}
+            </Text>
+            <StarIcon size={14} fill='currentColor' />
+         </Flex>
+
+         <Box minW={0}>
+            <Text fontSize='lg' fontWeight='semibold' lineClamp={1}>
+               {prof.name}
+            </Text>
+            <Text fontSize='sm' color='fg.muted' lineClamp={1}>
+               {subtitle}
+            </Text>
+         </Box>
+
+         <Grid
+            display={{ base: 'grid', xl: 'contents' }}
+            gridColumn='2'
+            templateColumns='repeat(4, minmax(0, 1fr))'
+            gap={2}
          >
-            {/* Desktop: grid distributes stat columns across remaining width */}
-            <Grid
-               display={{ base: 'none', md: 'grid' }}
-               templateColumns='auto 1px minmax(0, 1.4fr) repeat(4, minmax(3.5rem, 1fr))'
-               gap={5}
-               alignItems='center'
-               w='full'
-            >
-               <HStack gap={2} align='center'>
-                  <Text
-                     fontSize='4xl'
-                     fontWeight='bold'
-                     color={rating.color}
-                     lineHeight='1'
-                     fontVariantNumeric='tabular-nums'
-                  >
-                     {rating.label}
+            {stats.map(({ label, value, color }) => (
+               <Box key={label} minW={0}>
+                  <Text fontWeight='semibold' color={color}>
+                     {value}
                   </Text>
-                  <Span color={rating.color} display='flex'>
-                     <StarIcon size={20} fill='currentColor' />
-                  </Span>
-               </HStack>
-
-               <Box borderLeftWidth='1px' borderColor='border.subtle' alignSelf='stretch' />
-
-               <Box minW={0}>
-                  <Text fontSize='xl' fontWeight='semibold' lineClamp={1}>
-                     {prof.name}
+                  <Text fontSize='xs' color='fg.muted'>
+                     {label}
                   </Text>
-                  <Text fontSize='sm' color='fg.muted' mb={1} truncate>
-                     {prof.department ?? 'Unknown Department'}
-                  </Text>
-                  {(() => {
-                     const subjects = (prof.subjects_taught ?? []).filter((s): s is string => Boolean(s?.trim()));
-                     if (subjects.length === 0) return null;
-                     return (
-                        <HStack gap={1.5} wrap='wrap'>
-                           {subjects.slice(0, 4).map(s => (
-                              <Badge key={s} size='md' variant='surface' colorPalette='blue'>
-                                 {s}
-                              </Badge>
-                           ))}
-                           {subjects.length > 4 && (
-                              <Badge size='md' variant='surface' colorPalette='gray'>
-                                 +{subjects.length - 4}
-                              </Badge>
-                           )}
-                        </HStack>
-                     );
-                  })()}
                </Box>
-
-               {stats.map(({ label, value, valueColor }) => (
-                  <Box key={label} textAlign='center' minW={0}>
-                     <Text
-                        fontSize='md'
-                        fontWeight='semibold'
-                        fontVariantNumeric='tabular-nums'
-                        color={valueColor ?? 'fg'}
-                     >
-                        {value}
-                     </Text>
-                     <Text fontSize='sm' color='fg.muted' lineClamp={1}>
-                        {label}
-                     </Text>
-                  </Box>
-               ))}
-            </Grid>
-
-            {/* Mobile: stacked rating + identity, stats in footer row */}
-            <Flex display={{ base: 'flex', md: 'none' }} align='center' gap={4}>
-               <HStack gap={2} align='center' flexShrink={0}>
-                  <Text
-                     fontSize='3xl'
-                     fontWeight='bold'
-                     color={rating.color}
-                     lineHeight='1'
-                     fontVariantNumeric='tabular-nums'
-                  >
-                     {rating.label}
-                  </Text>
-                  <Span color={rating.color} display='flex'>
-                     <StarIcon size={20} fill='currentColor' />
-                  </Span>
-               </HStack>
-
-               <Separator orientation='vertical' alignSelf='stretch' />
-
-               <Box minW={0} flex={1}>
-                  <Text fontSize='lg' fontWeight='semibold' lineClamp={1}>
-                     {prof.name}
-                  </Text>
-                  <Text fontSize='sm' color='fg.muted' mb={1} truncate>
-                     {prof.department ?? 'Unknown Department'}
-                  </Text>
-                  {(() => {
-                     const subjects = (prof.subjects_taught ?? []).filter((s): s is string => Boolean(s?.trim()));
-                     if (subjects.length === 0) return null;
-                     return (
-                        <HStack gap={1.5} wrap='wrap'>
-                           {subjects.slice(0, 4).map(s => (
-                              <Badge key={s} size='md' variant='surface' colorPalette='blue'>
-                                 {s}
-                              </Badge>
-                           ))}
-                           {subjects.length > 4 && (
-                              <Badge size='md' variant='surface' colorPalette='gray'>
-                                 +{subjects.length - 4}
-                              </Badge>
-                           )}
-                        </HStack>
-                     );
-                  })()}
-               </Box>
-            </Flex>
-
-            <Flex
-               display={{ base: 'flex', md: 'none' }}
-               gap={0}
-               mt={4}
-               pt={4}
-               borderTopWidth='1px'
-               borderColor='border.subtle'
-               justify='space-around'
-            >
-               {stats.map(({ label, value, valueColor }) => (
-                  <Box key={label} textAlign='center' px={1}>
-                     <Text
-                        fontSize='md'
-                        fontWeight='semibold'
-                        fontVariantNumeric='tabular-nums'
-                        color={valueColor ?? 'fg'}
-                     >
-                        {value}
-                     </Text>
-                     <Text fontSize='sm' color='fg.muted'>
-                        {label}
-                     </Text>
-                  </Box>
-               ))}
-            </Flex>
-         </Card.Body>
-      </Card.Root>
+            ))}
+         </Grid>
+      </Grid>
    );
 }

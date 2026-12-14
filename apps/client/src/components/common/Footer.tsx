@@ -23,7 +23,7 @@ export const Footer = () => {
                            //@ts-ignore: shuup
                            ...linkOptions({ to: 'https://satwik.dev' })
                         }
-                        colorPalette='teal'
+                        colorPalette='blue'
                      >
                         Satwik
                      </Clink>

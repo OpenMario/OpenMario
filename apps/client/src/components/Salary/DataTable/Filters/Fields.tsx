@@ -8,7 +8,6 @@ import {
    Switch,
 } from '@chakra-ui/react';
 import { useForm } from '@tanstack/react-form';
-import { CheckIcon, CloseIcon } from '@/components/icons';
 import { useMobile } from '@/hooks';
 import { capitalizeWords, marksMaker, programLevel } from '@/helpers';
 import { RefinementSelect } from '@/components/Search';
@@ -60,23 +59,17 @@ export default () => {
             }}
          >
             <form.Field name='distinct'>
-               {({ state, handleChange, name }) => (
+               {({ state, handleChange }) => (
                   <Switch.Root
-                     size='lg'
+                     size='md'
                      checked={state.value}
                      onCheckedChange={({ checked }) => handleChange(checked)}
-                     pb={isMobile ? 0 : 1}
+                     pb={isMobile ? 0 : 2}
                   >
-                     <Switch.Label>{capitalizeWords(name)}</Switch.Label>
+                     <Switch.Label>Hide duplicates</Switch.Label>
                      <Switch.HiddenInput />
                      <Switch.Control>
-                        <Switch.Thumb>
-                           <Switch.ThumbIndicator
-                              fallback={<CloseIcon color='black' />}
-                           >
-                              <CheckIcon />
-                           </Switch.ThumbIndicator>
-                        </Switch.Thumb>
+                        <Switch.Thumb />
                      </Switch.Control>
                   </Switch.Root>
                )}
@@ -93,7 +86,6 @@ export default () => {
                      max={max}
                      minStepsBetweenThumbs={1}
                      step={1}
-                     colorPalette='cyan'
                   >
                      <Slider.Label>{capitalizeWords(name)}</Slider.Label>
                      <Slider.Control>
@@ -168,11 +160,11 @@ export default () => {
             </form.Field>
 
             <Box minW={0} width='full'>
-               <RefinementSelect attribute='coop_year' width='full' />
+               <RefinementSelect attribute='coop_year' label='Co-op year' width='full' />
             </Box>
 
             <Box minW={0} width='full'>
-               <RefinementSelect attribute='coop_cycle' width='full' />
+               <RefinementSelect attribute='coop_cycle' label='Co-op cycle' width='full' />
             </Box>
          </Grid>
       </form>

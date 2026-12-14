@@ -9,8 +9,17 @@ export function ViewTransitionEnhancer() {
    const router = useRouter();
    const reactStartTransition = router.startTransition;
 
-   router.startTransition = (fn) => {
-      withViewTransition(() => reactStartTransition(fn), ['page']);
+   router.startTransition = (fn, expected) => {
+      // Search params change on every keystroke and filter click; only animate real page changes.
+      const isSamePage =
+         router.latestLocation.pathname === router.state.resolvedLocation?.pathname;
+      if (isSamePage) return reactStartTransition(fn, expected);
+
+      return new Promise((resolve, reject) => {
+         withViewTransition(() => {
+            reactStartTransition(fn, expected).then(resolve, reject);
+         }, ['page']);
+      });
    };
 
    return null;

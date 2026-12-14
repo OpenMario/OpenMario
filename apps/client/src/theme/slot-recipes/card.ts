@@ -75,35 +75,24 @@ export const cardSlotRecipe = defineSlotRecipe({
       elevated: {
         root: {
           bg: "bg.panel",
-          borderWidth: "2px",
+          borderWidth: "1px",
           borderColor: "border.emphasized",
-          boxShadow: "lg",
-          transition: "transform 120ms ease, box-shadow 120ms ease",
-          _hover: {
-            transform: "translate(-2px, -2px)",
-            boxShadow: "xl",
-          },
+          boxShadow: "md",
         },
       },
       outline: {
         root: {
           bg: "bg.panel",
-          borderWidth: "2px",
+          borderWidth: "1px",
           borderColor: "border",
-          boxShadow: "md",
-          transition: "transform 120ms ease, box-shadow 120ms ease",
-          _hover: {
-            transform: "translate(-1px, -1px)",
-            boxShadow: "lg",
-          },
+          boxShadow: "xs",
         },
       },
       subtle: {
         root: {
           bg: "bg.muted",
-          borderWidth: "2px",
+          borderWidth: "1px",
           borderColor: "border.muted",
-          boxShadow: "sm",
         },
       },
     },

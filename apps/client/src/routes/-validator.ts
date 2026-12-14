@@ -6,6 +6,7 @@ import {
    queryFields,
    zodCheckUnique
 } from '@/helpers';
+import { searchAndFilterParams } from '@/components/Search/url-state';
 
 export const year = z.coerce.number().check(
    z.nonnegative({ message: 'Amount cannot be negative' }),
@@ -16,10 +17,7 @@ export const year = z.coerce.number().check(
 );
 
 export const salarySearchSchema = z.object({
-   search: z.catch(
-      z.optional(z.string().check(z.minLength(1), z.maxLength(200))),
-      undefined
-   ),
+   ...searchAndFilterParams,
    year: z.catch(
       z.array(year).check(z.minLength(2), z.maxLength(2), zodCheckUnique),
       [2005, new Date().getFullYear()]

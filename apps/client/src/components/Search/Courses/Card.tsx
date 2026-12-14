@@ -1,26 +1,15 @@
-import {
-   Box,
-   Card as CCard,
-   Flex,
-   For,
-   HStack,
-   Icon,
-   IconButton,
-   Separator,
-   Stack,
-   Text,
-   VStack,
-} from '@chakra-ui/react';
+import { Box, Flex, For, HStack, Icon, IconButton, Stack, Text } from '@chakra-ui/react';
 import type { Section } from '@/types';
-import { Tag, Tooltip } from '@/components/ui';
+import { Tooltip } from '@/components/ui';
 import { ExternalLinkIcon, HeartFilledIcon, HeartIcon } from '@/components/icons';
-import { Link, linkOptions, useMatch } from '@tanstack/react-router';
+import { Link, useMatch } from '@tanstack/react-router';
 import { getDifficultyColor, getRatingColor, weekItems, parseDrexelTerm, formatDrexelTerm } from './helpers';
 import { formatTime, orpc, isPlaceholderInstructor } from '@/helpers';
 import { useInfiniteHits } from 'react-instantsearch';
 import { useCallback, useRef } from 'react';
 import { useMobile } from '@/hooks';
 import Req from './Req.tsx';
+import { Fact } from './Fact';
 import { useQuery } from '@tanstack/react-query';
 import Availabilites from './Availabilites.tsx';
 import { upsertTerm, upsertCourse, upsertSection, updateSection } from '@/db/mutations';
@@ -56,7 +45,7 @@ export const Cards = () => {
    }, []);
 
    return (
-      <Flex direction='column' gap={2} width='full'>
+      <Flex direction='column' width='full'>
          <For each={items}>
             {(section) => (
                <Card
@@ -82,282 +71,147 @@ export const Card = ({ section }: { section: Section }) => {
       (i) => !isPlaceholderInstructor(i.name),
    );
 
+   const meta = [
+      termLabel,
+      `Section ${section.section}`,
+      `CRN ${section.crn}`,
+      section.credits ? `${section.credits} credits` : null,
+      section.instruction_method,
+      section.instruction_type,
+      courseInfo?.writing_intensive ? 'Writing intensive' : null
+   ].filter(Boolean);
+
    return (
-      <CCard.Root
-         variant='outline'
-         borderColor='border.subtle'
-         borderRadius='md'
-         cursor='default'
-         p={{ base: 0, md: 0 }}
-         width='full'
-         boxShadow='none'
-         overflow='hidden'
-         _hover={{
-            borderColor: 'border.emphasized',
-            transform: 'none',
-            boxShadow: 'none',
-         }}
-         transition='border-color 120ms ease'
-      >
-         <CCard.Header pb={{ base: 3, md: 4 }} px={{ base: 5, md: 6 }} pt={{ base: 4, md: 5 }}>
-            <Stack
-               direction={{ base: 'column', sm: 'row' }}
-               width='full'
-               gap={{ base: 4, md: 5 }}
-               justify='space-between'
-            >
-               <Box>
-                  <Text fontSize={{ base: 'sm', md: 'md' }} color='fg.muted' mb={1}>
-                     {section.college_name} ({section.subject_name})
-                  </Text>
-                  <VStack align='start' gap={2}>
-                     <Flex
-                        direction={{ base: 'column', sm: 'row' }}
-                        align={{ base: 'start', sm: 'center' }}
-                        gap={{ base: 1, sm: 2 }}
-                        width='full'
-                     >
-                        <Link
-                           to={`${(match.fullPath) as '/courses/explore'}/$course_id`}
-                           params={{ course_id: section?.course_id ?? '' }}
-                           reloadDocument={false}
-                           resetScroll={false}
-                        >
-                           <Text
-                              _hover={{ textDecoration: 'underline' }}
-                              fontSize={{ base: 'xl', md: '2xl' }}
-                              fontWeight='semibold'
-                              lineHeight='1.2'
-                           >
-                              {section.course}: {section.title}
-                           </Text>
-                        </Link>
-                     </Flex>
-                  </VStack>
-                  <Flex
-                     wrap='wrap'
-                     gap={{ base: 2, md: 3 }}
-                     mt={3}
+      <Box borderTopWidth='1px' px={{ base: 0, md: 3 }} py={{ base: 5, md: 6 }} width='full'>
+         <Flex
+            direction={{ base: 'column', sm: 'row' }}
+            gap={{ base: 3, sm: 6 }}
+            justify='space-between'
+            align='start'
+         >
+            <Box minW={0}>
+               <Link
+                  to={`${(match.fullPath) as '/courses/explore'}/$course_id`}
+                  params={{ course_id: section?.course_id ?? '' }}
+                  reloadDocument={false}
+                  resetScroll={false}
+               >
+                  <Text
+                     _hover={{ textDecoration: 'underline' }}
+                     fontSize={{ base: 'xl', md: '2xl' }}
+                     fontWeight='semibold'
+                     letterSpacing='-0.02em'
+                     lineHeight='1.2'
                   >
-                     {section.credits
-                        ? (
-                           <Tag size={{ base: 'md', md: 'lg' }}>
-                              Credits: {section.credits}
-                           </Tag>
-                        )
-                        : null}
-                     <Tag size={{ base: 'md', md: 'lg' }}>
-                        {section.instruction_method}
-                     </Tag>
-                     <Tag size={{ base: 'md', md: 'lg' }}>
-                        {section.instruction_type}
-                     </Tag>
-                     {courseInfo?.writing_intensive && (
-                        <Tag size={{ base: 'md', md: 'lg' }} colorPalette='blue'>
-                           Writing Intensive
-                        </Tag>
-                     )}
-                  </Flex>
-               </Box>
-               <Flex>
-                  {section.days && section.days.length > 0
-                     ? (
-                        <HStack align='center'>
-                           <Tag
-                              size='xl'
-                              width={isMobile ? 'full' : 'fit-content'}
-                              minWidth='fit-content'
-                              display='flex'
-                              justifyContent='center'
-                              alignItems='center'
-                              px={4}
-                              py={3}
-                              maxW='64'
-                           >
-                              <VStack>
-                                 <HStack
-                                    gap={4}
-                                    justify='center'
-                                    align='center'
-                                    width='auto'
-                                 >
-                                    {weekItems.map((item) => (
-                                       <Tooltip key={item.label} content={item.value}>
-                                          <Icon
-                                             size='lg'
-                                             as={section?.days.includes(item?.value)
-                                                ? item.filledIcon
-                                                : item.icon}
-                                          />
-                                       </Tooltip>
-                                    ))}
-                                 </HStack>
-
-                                 {section?.start_time
-                                    ? (
-                                       <Text fontSize='md'>
-                                          {`${formatTime(section?.start_time)} - ${formatTime(section?.end_time)
-                                             }`}
-                                       </Text>
-                                    )
-                                    : null}
-                              </VStack>
-                           </Tag>
-                           <CardButtons section={section} />
-                        </HStack>
-                     )
-                     : <CardButtons section={section} noSection />}
-               </Flex>
-            </Stack>
-         </CCard.Header>
-
-         <CCard.Body py={{ base: 3, md: 4 }} gap={3} px={{ base: 5, md: 6 }}>
-            <Box
-               borderRadius='lg'
-               borderWidth='thin'
-               p={{ base: 3, md: 4 }}
-               overflow='hidden'
-            >
-               <Flex
-                  direction={{ base: 'column', sm: 'row' }}
-                  wrap='wrap'
-                  gap={{ base: 2, md: 3 }}
-               >
-                  <Tag size='xl'>
-                     Term: {termLabel}
-                  </Tag>
-                  <Tag size={{ base: 'lg', md: 'xl' }}>
-                     Section: {section.section}
-                  </Tag>
-                  <Tag size={{ base: 'lg', md: 'xl' }}>
-                     CRN: {section.crn}
-                  </Tag>
-               </Flex>
-            </Box>
-            {!isMobile ? <Availabilites course_id={section.course_id} /> : null}
-            <Req course_id={section.course_id} />
-         </CCard.Body>
-
-         <CCard.Footer pt={{ base: 3, md: 4 }} pb={{ base: 4, md: 5 }} px={{ base: 5, md: 6 }}>
-            <Box width='full'>
-               <Text
-                  fontSize={{ base: 'lg', md: 'xl' }}
-                  fontWeight='semibold'
-                  mb={3}
-               >
-                  Instructors
+                     {section.course} {section.title}
+                  </Text>
+               </Link>
+               <Text mt={1.5} color='fg.muted' fontSize='sm' textWrap='pretty'>
+                  {meta.join(' · ')}
                </Text>
-               <Separator width='full' mb={4} />
-
-               {realInstructors.length > 0
-                  ? (
-                     <VStack align='start' gap={3}>
-                        <For each={realInstructors} >
-                           {(instructor) => (
-                              <Flex
-                                 key={`${section.crn}-${instructor.id}`}
-                                 borderRadius='lg'
-                                 borderWidth={isMobile ? 1 : 0}
-                                 direction={{ base: 'column', md: 'row' }}
-                                 justify={{ base: 'start', md: 'space-between' }}
-                                 align={{ base: 'start', md: 'center' }}
-                                 width='full'
-                                 height='fit-content'
-                                 p={isMobile ? 2 : undefined}
-                              >
-                                 {instructor.id ? (
-                                    <Link
-                                       to='/professors/$professor_id'
-                                       params={{ professor_id: String(instructor.id) }}
-                                    >
-                                       <Text
-                                          _hover={{ textDecoration: 'underline' }}
-                                          fontSize={{ base: 'lg', md: 'xl' }}
-                                          fontWeight='medium'
-                                          p={1}
-                                          mb={{ base: 2, md: 0 }}
-                                       >
-                                          {instructor.name}
-                                       </Text>
-                                    </Link>
-                                 ) : (
-                                    <Text
-                                       fontSize={{ base: 'lg', md: 'xl' }}
-                                       fontWeight='medium'
-                                       p={1}
-                                       mb={{ base: 2, md: 0 }}
-                                    >
-                                       {instructor.name}
-                                    </Text>
-                                 )}
-
-                                 <Flex
-                                    wrap='wrap'
-                                    gap={2}
-                                    align='center'
-                                 >
-                                    {instructor.avg_difficulty && (
-                                       <Tag
-                                          size={{ base: 'md', md: 'lg' }}
-                                          colorPalette={getDifficultyColor(
-                                             instructor.avg_difficulty,
-                                          )}
-                                       >
-                                          <Text fontSize={{ base: 'sm', md: 'md' }}>
-                                             Difficulty: {instructor.avg_difficulty.toFixed(1)}
-                                          </Text>
-                                       </Tag>
-                                    )}
-
-                                    {instructor.avg_rating && (
-                                       <Tag
-                                          size={{ base: 'md', md: 'lg' }}
-                                          colorPalette={getRatingColor(
-                                             instructor.avg_rating,
-                                          )}
-                                       >
-                                          <Text fontSize={{ base: 'sm', md: 'md' }}>
-                                             Rating: {instructor.avg_rating.toFixed(1)}
-                                             {instructor.num_ratings &&
-                                                ` (${instructor.num_ratings})`}
-                                          </Text>
-                                       </Tag>
-                                    )}
-
-                                    {instructor.rmp_legacy_id != null && (
-                                       <Tag
-                                          colorPalette='blue'
-                                          as={Link}
-                                          {...linkOptions({
-                                             //@ts-ignore: shuuup
-                                             to: `https://www.ratemyprofessors.com/professor/${instructor.rmp_legacy_id}`,
-                                          })}
-                                          size={{ base: 'md', md: 'lg' }}
-                                          cursor='pointer'
-                                          _hover={{ opacity: 0.8 }}
-                                       >
-                                          <HStack gap={1}>
-                                             <Text fontSize={{ base: 'sm', md: 'md' }}>
-                                                RMP
-                                             </Text>
-                                             <ExternalLinkIcon size={16} />
-                                          </HStack>
-                                       </Tag>
-                                    )}
-                                 </Flex>
-                              </Flex>
-                           )}
-                        </For>
-                     </VStack>
-                  )
-                  : (
-                     <Text fontSize={{ base: 'md', md: 'lg' }} color='gray.500'>
-                        TBD
-                     </Text>
-                  )}
             </Box>
-         </CCard.Footer>
-      </CCard.Root>
+
+            <HStack gap={4} align='start' flexShrink={0}>
+               {section.days && section.days.length > 0 && (
+                  <Box textAlign={{ base: 'start', sm: 'end' }}>
+                     <HStack gap={1} justify={{ base: 'start', sm: 'end' }}>
+                        {weekItems.map((item) => {
+                           const meets = section.days.includes(item.value);
+                           return (
+                              <Tooltip key={item.value} content={item.value}>
+                                 <Text
+                                    fontSize='sm'
+                                    fontWeight={meets ? 'semibold' : 'normal'}
+                                    w='24px'
+                                    lineHeight='24px'
+                                    textAlign='center'
+                                    borderRadius='xs'
+                                    bg={meets ? 'blue.subtle' : 'transparent'}
+                                    color={meets ? 'blue.fg' : 'fg.subtle'}
+                                 >
+                                    {item.label}
+                                 </Text>
+                              </Tooltip>
+                           );
+                        })}
+                     </HStack>
+                     {section.start_time && (
+                        <Text mt={1} fontSize='sm' fontVariantNumeric='tabular-nums'>
+                           {formatTime(section.start_time)} – {formatTime(section.end_time)}
+                        </Text>
+                     )}
+                  </Box>
+               )}
+               <CardButtons section={section} noSection={!section.days?.length} />
+            </HStack>
+         </Flex>
+
+         <Stack mt={4} gap={2.5}>
+            <Fact label={realInstructors.length > 1 ? 'Instructors' : 'Instructor'}>
+               {realInstructors.length === 0 && <Text color='fg.muted'>TBD</Text>}
+               <Stack gap={1.5}>
+                  {realInstructors.map((instructor) => (
+                     <Flex
+                        key={`${section.crn}-${instructor.id}`}
+                        wrap='wrap'
+                        align='baseline'
+                        columnGap={4}
+                        rowGap={0.5}
+                     >
+                        {instructor.id ? (
+                           <Link
+                              to='/professors/$professor_id'
+                              params={{ professor_id: String(instructor.id) }}
+                           >
+                              <Text fontWeight='medium' _hover={{ textDecoration: 'underline' }}>
+                                 {instructor.name}
+                              </Text>
+                           </Link>
+                        ) : (
+                           <Text fontWeight='medium'>{instructor.name}</Text>
+                        )}
+                        {instructor.avg_rating && (
+                           <Text
+                              fontSize='sm'
+                              color={`${getRatingColor(instructor.avg_rating)}.fg`}
+                           >
+                              Rated {instructor.avg_rating.toFixed(1)}
+                              {instructor.num_ratings && ` (${instructor.num_ratings})`}
+                           </Text>
+                        )}
+                        {instructor.avg_difficulty && (
+                           <Text
+                              fontSize='sm'
+                              color={`${getDifficultyColor(instructor.avg_difficulty)}.fg`}
+                           >
+                              Difficulty {instructor.avg_difficulty.toFixed(1)}
+                           </Text>
+                        )}
+                        {instructor.rmp_legacy_id != null && (
+                           <a
+                              href={`https://www.ratemyprofessors.com/professor/${instructor.rmp_legacy_id}`}
+                              target='_blank'
+                              rel='noopener noreferrer'
+                           >
+                              <HStack
+                                 gap={1}
+                                 fontSize='sm'
+                                 color='fg.muted'
+                                 _hover={{ color: 'fg' }}
+                              >
+                                 RMP
+                                 <ExternalLinkIcon size={13} />
+                              </HStack>
+                           </a>
+                        )}
+                     </Flex>
+                  ))}
+               </Stack>
+            </Fact>
+            <Req course_id={section.course_id} />
+            {!isMobile && <Availabilites course_id={section.course_id} />}
+         </Stack>
+      </Box>
    );
 };
 
@@ -434,8 +288,9 @@ const CardButtons = (
          */
          }
          <IconButton
-            variant='surface'
+            variant='ghost'
             size='sm'
+            aria-label={liked ? 'Remove from favorites' : 'Add to favorites'}
             onClick={toggleFavorite}
             color={liked ? 'pink.500' : 'gray.500'}
             _hover={{

@@ -122,9 +122,13 @@ async function updateSection(db: ReturnType<typeof getNeonDb>, line: SectionLine
 
    // 3. Replace instructor_sections
    await db.delete(instructor_sections).where(eq(instructor_sections.section_id, sectionId));
-   const instrIds = line.instructors
-      .map(name => instrMap.get(name))
-      .filter((id): id is number => id !== undefined);
+   const instrIds = [
+      ...new Set(
+         line.instructors
+            .map(name => instrMap.get(name))
+            .filter((id): id is number => id !== undefined)
+      )
+   ];
 
    if (instrIds.length > 0) {
       await db.insert(instructor_sections).values(

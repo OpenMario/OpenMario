@@ -1,4 +1,4 @@
-import { Badge, Box, Flex, HStack, Image, Skeleton, Text, VStack } from '@chakra-ui/react';
+import { Box, Flex, Heading, Image, Skeleton, Text, VStack } from '@chakra-ui/react';
 import { Tooltip } from '@/components/ui/tooltip';
 import { WarningIcon } from '@/components/icons';
 import { omegaHex } from './helpers';
@@ -19,18 +19,15 @@ export function Header() {
    return (
       <Flex justify='space-between' align='flex-start' wrap='wrap' gap={5}>
          <Box>
-            <Text fontSize={{ base: '2xl', md: '3xl' }} fontWeight='bold' lineHeight='1.2'>
+            <Heading as='h1' fontSize={{ base: '3xl', md: '4xl' }} fontWeight='700' letterSpacing='-0.03em' lineHeight='1.1'>
                {company.company_name}
+            </Heading>
+            <Text mt={2} color='fg.muted'>
+               {company.total_reviews} {company.total_reviews === 1 ? 'review' : 'reviews'} across{' '}
+               {company.positions_reviewed} {company.positions_reviewed === 1 ? 'position' : 'positions'}
             </Text>
-            <HStack gap={2} mt={3} flexWrap='wrap'>
-               <Badge colorPalette='gray' variant='surface'>{company.total_reviews} reviews</Badge>
-               <Badge colorPalette='gray' variant='surface'>{company.positions_reviewed} positions reviewed</Badge>
-               {company.pct_would_recommend != null && (
-                  <Badge colorPalette='green' variant='surface'>{company.pct_would_recommend}% recommend</Badge>
-               )}
-            </HStack>
          </Box>
-         <Box textAlign='center' p={4} borderRadius='xl' borderWidth='2px' borderColor='border' minW='100px' position='relative' boxShadow='sm'>
+         <Box textAlign='center' p={4} borderRadius='xl' borderWidth='1px' borderColor='border' minW='100px' position='relative'>
             {company.total_reviews < 5 && (
                <Tooltip content='Limited data — omΩ score is based on fewer than 5 reviews and may not be representative'>
                   <Box position='absolute' top='8px' right='10px' color='orange.400' cursor='help'>

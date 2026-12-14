@@ -22,6 +22,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { db } from '@/db/dexie'
 import { upsertTerm } from '@/db/mutations'
 import { useTermById } from '@/db/stores/terms'
+import { searchAndFilterParams } from '@/components/Search/url-state'
 import { z } from 'zod'
 
 const SPLITTER_KEY = 'plan-splitter-sizes'
@@ -52,9 +53,7 @@ export const Route = createFileRoute('/courses/plan/schedule/$term_id')({
         .then(row => row ? `${row.term} ${row.year}` : 'Schedule')
         .catch(() => 'Schedule'),
   }),
-  validateSearch: z.object({
-    search: z.string().optional(),
-  }),
+  validateSearch: z.object(searchAndFilterParams),
   component: PlanTermPage,
 })
 
@@ -172,7 +171,6 @@ function QuarterSwitcher({
 
 function PlanTermPage() {
   const { term_id } = Route.useParams()
-  const { search: searchPrefill } = Route.useSearch()
   const [sizes, setSizes] = useState<number[]>(getSavedSizes)
   const isCourseDetail = useMatch({ from: '/courses/plan/schedule/$term_id/$course_id', shouldThrow: false })
 
@@ -271,7 +269,6 @@ function PlanTermPage() {
             <Plan.Courses
               currentTerm={currentTerm}
               currentYear={currentYear}
-              initialSearch={searchPrefill}
             />
           </Splitter.Panel>
 

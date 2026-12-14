@@ -1,5 +1,4 @@
 import {
-   Badge,
    EmptyState,
    Flex,
    HStack,
@@ -99,7 +98,7 @@ export default function MeiliBody() {
    ), [query?.sort, query?.sortField]);
 
    return (
-      <Flex direction='column' overflow='auto' w='full' mt={4}>
+      <Flex direction='column' overflow='auto' w='full'>
          <Table.Root
             tableLayout={rows.length === 0 ? 'fixed' : 'auto'}
             variant='outline'
@@ -122,7 +121,7 @@ export default function MeiliBody() {
                   />
                   <SortableColumnHeader label='Salary' value='compensation' />
                   <SortableColumnHeader
-                     label='Coop'
+                     label='Co-op'
                      display={{ base: 'none', md: 'table-cell' }}
                      value='coop'
                   />
@@ -146,7 +145,7 @@ export default function MeiliBody() {
                         }}
                      >
                         <Table.Cell>
-                           <Text lineClamp={2}>{row.company || 'N/A'}</Text>
+                           <Text lineClamp={2} fontWeight='medium'>{row.company || 'N/A'}</Text>
                         </Table.Cell>
                         <Table.Cell>
                            <Text lineClamp={2}>{row.position || 'N/A'}</Text>
@@ -160,7 +159,7 @@ export default function MeiliBody() {
                         <Table.Cell textAlign='end'>
                            {row.compensation
                               ? (
-                                 <Text fontWeight='semibold' color='green.600'>
+                                 <Text fontWeight='semibold' fontVariantNumeric='tabular-nums'>
                                     ${row.compensation.toLocaleString()}/hr
                                  </Text>
                               )
@@ -171,12 +170,7 @@ export default function MeiliBody() {
                         </Table.Cell>
                         <Table.Cell display={{ base: 'none', md: 'table-cell' }}>
                            {row.coop_cycle
-                              ? (
-                                 <Badge size='lg' colorPalette='blue' variant='subtle'>
-                                    {row.coop_cycle}
-                                 </Badge>
-                              )
-                              : 'N/A'}
+                              || 'N/A'}
                         </Table.Cell>
                         <Table.Cell display={{ base: 'none', md: 'table-cell' }}>
                            {row.program_level || 'N/A'}

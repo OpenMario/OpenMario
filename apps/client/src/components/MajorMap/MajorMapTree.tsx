@@ -64,8 +64,8 @@ function TreeNodeCheckbox({
          <Checkmark
             bg={{
                base: 'bg',
-               _checked: 'teal.solid',
-               _indeterminate: 'teal.solid',
+               _checked: 'blue.solid',
+               _indeterminate: 'blue.solid',
             }}
             size='sm'
             checked={checked}
@@ -203,7 +203,7 @@ function BranchLabel({
          badge = seq.selected ? (
             <Badge
                size='sm'
-               colorPalette={seq.isComplete ? 'green' : 'teal'}
+               colorPalette={seq.isComplete ? 'green' : 'blue'}
                variant='subtle'
             >
                {seq.isComplete
@@ -232,7 +232,7 @@ function BranchLabel({
                <>
                   <Badge
                      size='sm'
-                     colorPalette={seqProgress?.isComplete ? 'green' : 'teal'}
+                     colorPalette={seqProgress?.isComplete ? 'green' : 'blue'}
                      variant='solid'
                   >
                      {seqProgress?.isComplete
@@ -251,7 +251,7 @@ function BranchLabel({
                <Button
                   size='2xs'
                   variant='outline'
-                  colorPalette='teal'
+                  colorPalette='blue'
                   onClick={() =>
                      selectSequence(program.id, node.sequenceParentId!, node.id)
                   }
@@ -330,7 +330,7 @@ export function MajorMapTree({ program, onCourseClick }: MajorMapTreeProps) {
                Check courses you&apos;ve taken · sequences require finishing every course in the
                path you choose · double-click to open Explore
             </Text>
-            <Badge colorPalette='teal' variant='subtle'>
+            <Badge colorPalette='blue' variant='subtle'>
                {completedCount} logged
             </Badge>
          </HStack>
@@ -347,7 +347,7 @@ export function MajorMapTree({ program, onCourseClick }: MajorMapTreeProps) {
          >
             <TreeView.Root
                collection={collection}
-               colorPalette='teal'
+               colorPalette='blue'
                size='sm'
                variant='subtle'
                animateContent

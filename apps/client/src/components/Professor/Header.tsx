@@ -1,13 +1,6 @@
-import { Badge, Box, Flex, HStack, Skeleton, Text, VStack } from '@chakra-ui/react';
-import { ExternalLinkIcon, StarIcon } from '@/components/icons';
+import { Badge, Box, Flex, Heading, HStack, Skeleton, Text, VStack } from '@chakra-ui/react';
+import { ExternalLinkIcon } from '@/components/icons';
 import { useProfessorDetail } from './detailStore';
-
-const ratingColor = (rating: number | null) => {
-   if (rating === null) return 'gray';
-   if (rating >= 4) return 'green';
-   if (rating >= 3) return 'yellow';
-   return 'red';
-};
 
 const ratingHex = (rating: number | null) => {
    if (rating === null) return '#9CA3AF';
@@ -38,21 +31,13 @@ export function Header() {
    return (
       <Flex justify='space-between' align='flex-start' wrap='wrap' gap={4}>
          <Box>
-            <Text fontSize={{ base: '2xl', md: '3xl' }} fontWeight='bold' lineHeight='1.2'>
+            <Heading as='h1' fontSize={{ base: '3xl', md: '4xl' }} fontWeight='700' letterSpacing='-0.03em' lineHeight='1.1'>
                {prof.name}
-            </Text>
+            </Heading>
             <Text fontSize={{ base: 'md', md: 'lg' }} color='fg.muted' mt={1}>
                {prof.department ?? 'Unknown Department'}
             </Text>
             <HStack gap={2} mt={3} flexWrap='wrap'>
-               {prof.avg_rating != null && (
-                  <Badge colorPalette={ratingColor(prof.avg_rating)} variant='subtle' px={3} py={1.5}>
-                     <HStack gap={1}>
-                        <StarIcon size={14} />
-                        <Text fontSize='sm'>{prof.avg_rating} / 5 rating</Text>
-                     </HStack>
-                  </Badge>
-               )}
                {prof.avg_difficulty != null && (
                   <Badge colorPalette={difficultyColor(prof.avg_difficulty)} variant='subtle' px={3} py={1.5}>
                      <Text fontSize='sm'>Difficulty: {prof.avg_difficulty} / 5</Text>
@@ -65,7 +50,7 @@ export function Header() {
                      rel='noopener noreferrer'
                      style={{ textDecoration: 'none' }}
                   >
-                     <Badge variant='outline' px={3} py={1.5} cursor='pointer'>
+                     <Badge variant='outline' colorPalette='gray' px={3} py={1.5} cursor='pointer'>
                         <HStack gap={1}>
                            <Text fontSize='sm'>Rate My Professors</Text>
                            <ExternalLinkIcon size={13} />
@@ -80,10 +65,9 @@ export function Header() {
                textAlign='center'
                p={{ base: 4, md: 5 }}
                borderRadius='xl'
-               borderWidth='2px'
+               borderWidth='1px'
                borderColor='border'
                minW='112px'
-               boxShadow='sm'
             >
                <Text
                   fontSize={{ base: '3xl', md: '4xl' }}
@@ -94,8 +78,8 @@ export function Header() {
                >
                   {prof.avg_rating}
                </Text>
-               <Text fontSize='sm' color='fg.muted' letterSpacing='widest' mt={1.5}>
-                  / 5 RATING
+               <Text fontSize='sm' color='fg.muted' mt={1.5}>
+                  out of 5
                </Text>
             </Box>
          )}

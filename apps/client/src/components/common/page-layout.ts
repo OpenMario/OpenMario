@@ -8,11 +8,11 @@ export function normalizePathname(pathname: string): string {
 
 /**
  * Quarter schedule editor — fills the main panel (no max-width, no footer).
- * Matches `/courses/plan/schedule/term-…` (and nested course detail under it).
+ * Matches `/courses/plan/schedule/<term id>` (and nested course detail under it).
  */
 export function isImmersiveScheduleRoute(pathname: string): boolean {
    const path = normalizePathname(pathname)
-   return /^\/courses\/plan\/schedule\/term-[^/]+/.test(path)
+   return /^\/courses\/plan\/schedule\/[^/]+/.test(path)
 }
 
 /** Full-bleed graph / canvas pages inside Plan */
