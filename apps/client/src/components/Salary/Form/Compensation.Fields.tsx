@@ -104,8 +104,7 @@ export default (withForm: withForm) =>
                                  minW='300px'
                                  min={wageMin}
                                  onBlur={handleBlur}
-                                 value={[state.value]}
-                                 defaultValue={[15]}
+                                 value={[state.value ?? wageMin]}
                                  onValueChange={({ value }) =>
                                     handleChange(value[0]!)}
                                  colorPalette='cyan'
@@ -122,14 +121,11 @@ export default (withForm: withForm) =>
                                        required
                                        variant='subtle'
                                        onBlur={handleBlur}
-                                       defaultValue='15'
-                                       value={String(state.value)}
-                                       //@ts-ignore: shut up
-                                       onValueChange={({ valueAsNumber }) => {
-                                          if (Number.isFinite(valueAsNumber)) {
-                                             handleChange(valueAsNumber);
-                                          }
-                                       }}
+                                       value={state.value == null ? '' : String(state.value)}
+                                       onValueChange={({ valueAsNumber }) =>
+                                          handleChange(
+                                             Number.isFinite(valueAsNumber) ? valueAsNumber : undefined,
+                                          )}
                                     >
                                        <InputGroup startElement={<DollarSignIcon size={14} />} endElement='/hr'>
                                           <NumberInput.Input />
@@ -153,7 +149,9 @@ export default (withForm: withForm) =>
                                     <Slider.Marks fontWeight='medium' marks={wageMarks} />
                                  </Slider.Control>
                                  <Field.HelperText mt={2}>
-                                    Weekly Compensation: ${work_hours * state.value}
+                                    {state.value == null
+                                       ? 'Hourly pay before tax. Enter 0 if unpaid'
+                                       : `Weekly Compensation: $${work_hours * state.value}`}
                                  </Field.HelperText>
                                  <Field.ErrorText>
                                     {state.meta.errors

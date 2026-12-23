@@ -1,4 +1,4 @@
-import { Badge, Field, NumberInput, Select, Stack, Text } from '@chakra-ui/react';
+import { Badge, Field, NumberInput, Select, Stack } from '@chakra-ui/react';
 import type { withForm } from './context';
 import {
    capitalizeWords,
@@ -62,7 +62,7 @@ export default (withForm: withForm) =>
                         <Select.Root
                            minW='200px'
                            width='full'
-                           value={[state?.value]}
+                           value={state.value ? [state.value] : []}
                            required
                            onBlur={handleBlur}
                            onValueChange={({ value }) =>
@@ -115,7 +115,7 @@ export default (withForm: withForm) =>
                   {({ state, handleBlur, handleChange, name }) => (
                      <Field.Root required invalid={isInvalid({ state })}>
                         <Select.Root
-                           value={[state?.value]}
+                           value={state.value ? [state.value] : []}
                            minW='200px'
                            width='full'
                            required
@@ -156,12 +156,6 @@ export default (withForm: withForm) =>
                                     ))}
                               </Select.Content>
                            </Select.Positioner>
-                           {isInvalid({ state }) && (
-                              <Text color='red' mt={2}>
-                                 {/*@ts-ignore: shut up*/}
-                                 {state.meta.errors.map(({ message }) => message).join(', ')}
-                              </Text>
-                           )}
                         </Select.Root>
                         <Field.ErrorText>
                            {/*@ts-ignore: shut up*/}

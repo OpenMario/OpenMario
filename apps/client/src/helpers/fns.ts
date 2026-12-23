@@ -1,7 +1,7 @@
 import type { CheckFn } from 'zod/v4/core';
 import { asyncComponents } from '@/components/common';
 import { createListCollection } from '@chakra-ui/react';
-import type { Submission } from '@/routes/-validator';
+import type { SubmissionFormValues } from '@/routes/-validator';
 export * from './rpc';
 
 export const coopYear = ['1st', '2nd', '3rd'] as const;
@@ -113,7 +113,8 @@ export const programLevelCollection = createListCollection({
    items: programLevel.map(value => ({ label: value, value }))
 });
 
-export const defaultValues: Submission = {
+/** Blank fields have no safe default: a prefilled guess gets submitted as real data. */
+export const defaultValues: SubmissionFormValues = {
    company: '',
    position: '',
    location: '',
@@ -121,11 +122,11 @@ export const defaultValues: Submission = {
    position_id: '',
    location_id: '',
    program_level: 'Undergraduate',
-   coop_cycle: 'Fall/Winter',
-   coop_year: '1st',
+   coop_cycle: undefined,
+   coop_year: undefined,
    year: new Date().getFullYear(),
    work_hours: 40,
-   compensation: 15.0,
+   compensation: undefined,
    other_compensation: '',
    details: ''
 };

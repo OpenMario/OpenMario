@@ -2,16 +2,19 @@ import { Field, Stack, Text } from '@chakra-ui/react'
 import type { withForm } from './context'
 import { capitalizeWords, defaultValues, isInvalid, orpc, useSearchClient } from '@/helpers'
 import {
+   EXACT_MATCH_LIMIT,
    searchCompanyOptions,
    searchPositionOptions,
    type EntityOption,
 } from '@/helpers/salary-meili'
 import { AsyncCreatableSelect } from 'chakra-react-select'
 import { useMutation } from '@tanstack/react-query'
+import { useStore } from '@tanstack/react-form'
 import { useMobile } from '@/hooks'
 import { toaster } from '@/components/ui/toaster'
 import { asyncComponents } from '@/components/common'
 import { useEntityCreateBusy } from './entityCreateBusy'
+import { UnmatchedHint, useEntityMatch } from './entityMatch'
 
 function entityValue(id: string | undefined, name: string | undefined): EntityOption | null {
    if (id && name) return { value: id, label: name, variant: 'subtle' }
@@ -28,13 +31,84 @@ export default (withForm: withForm) =>
          const createCompany = useMutation(orpc.company.create.mutationOptions())
          const createPosition = useMutation(orpc.position.create.mutationOptions())
 
+         const company = useStore(form.store, s => s.values.company)
+         const company_id = useStore(form.store, s => s.values.company_id)
+         const position = useStore(form.store, s => s.values.position)
+         const position_id = useStore(form.store, s => s.values.position_id)
+
+         const companyMatch = useEntityMatch({
+            kind: 'company',
+            name: company,
+            id: company_id,
+            search: name =>
+               searchCompanyOptions(searchClient as never, name, EXACT_MATCH_LIMIT),
+            onMatch: match => {
+               // Listeners would clear the position that came with this company.
+               const quiet = { dontUpdateMeta: true, dontRunListeners: true }
+               form.setFieldValue('company', match.label, quiet)
+               form.setFieldValue('company_id', match.value, quiet)
+            },
+         })
+         const positionMatch = useEntityMatch({
+            kind: 'position',
+            name: position,
+            id: position_id,
+            scope: company_id,
+            enabled: Boolean(company_id),
+            search: name =>
+               searchPositionOptions(
+                  searchClient as never,
+                  name,
+                  company_id,
+                  EXACT_MATCH_LIMIT,
+               ),
+            onMatch: match => {
+               const quiet = { dontUpdateMeta: true, dontRunListeners: true }
+               form.setFieldValue('position', match.label, quiet)
+               form.setFieldValue('position_id', match.value, quiet)
+            },
+         })
+
+         const addCompany = async (name: string) => {
+            createBusy.begin('Creating company…')
+            try {
+               const { company } = await createCompany.mutateAsync({ name })
+               form.setFieldValue('company', company.name)
+               form.setFieldValue('company_id', company.id)
+               toaster.create({ title: 'Company added', type: 'success' })
+            } catch (e) {
+               console.error(e)
+               toaster.create({ title: 'Failed to create company', type: 'error' })
+            } finally {
+               createBusy.end()
+            }
+         }
+
+         const addPosition = async (name: string) => {
+            if (!company_id) return
+            createBusy.begin('Creating position…')
+            try {
+               const { position } = await createPosition.mutateAsync({ name, company_id })
+               form.setFieldValue('position', position.name)
+               form.setFieldValue('position_id', position.id)
+               toaster.create({ title: 'Position added', type: 'success' })
+            } catch (e) {
+               console.error(e)
+               toaster.create({ title: 'Failed to create position', type: 'error' })
+            } finally {
+               createBusy.end()
+            }
+         }
+
          return (
             <Stack direction={isMobile ? 'column' : 'row'} mb={2} gap={6}>
                <form.Field
                   name='company'
                   listeners={{
                      onChange: ({ value, fieldApi }) => {
-                        const current = fieldApi.form.getFieldValue('position')
+                        // A position without an ID came from a link or draft and
+                        // still has to be matched against the chosen company.
+                        const current = fieldApi.form.getFieldValue('position_id')
                         if (value && current) {
                            fieldApi.form.setFieldValue('position', '')
                            fieldApi.form.setFieldValue('position_id', '')
@@ -53,9 +127,9 @@ export default (withForm: withForm) =>
                            name='company'
                            required
                            components={asyncComponents}
-                           placeholder='Select a company'
+                           placeholder={company || 'Select a company'}
                            isDisabled={createBusy.busy}
-                           isLoading={createCompany.isPending}
+                           isLoading={createCompany.isPending || companyMatch.isMatching}
                            loadingMessage={() => 'Loading…'}
                            noOptionsMessage={() => 'Keep typing — or add a new company'}
                            value={entityValue(
@@ -82,28 +156,7 @@ export default (withForm: withForm) =>
                               field.handleChange(opt.label)
                               form.setFieldValue('company_id', opt.value)
                            }}
-                           onCreateOption={async name => {
-                              createBusy.begin('Creating company…')
-                              try {
-                                 const { company } = await createCompany.mutateAsync({ name })
-                                 field.handleChange(company.name)
-                                 form.setFieldValue('company_id', company.id)
-                                 form.setFieldValue('position', '')
-                                 form.setFieldValue('position_id', '')
-                                 toaster.create({
-                                    title: 'Company added',
-                                    type: 'success',
-                                 })
-                              } catch (e) {
-                                 console.error(e)
-                                 toaster.create({
-                                    title: 'Failed to create company',
-                                    type: 'error',
-                                 })
-                              } finally {
-                                 createBusy.end()
-                              }
-                           }}
+                           onCreateOption={addCompany}
                            loadOptions={(inputValue, callback) => {
                               const q = inputValue.length >= 1 ? inputValue : field.state.value
                               if (!q || q.length < 1) {
@@ -121,6 +174,13 @@ export default (withForm: withForm) =>
                               Pick a match or add a new company when none appear
                            </Text>
                         </Field.HelperText>
+                        <UnmatchedHint
+                           kind='company'
+                           name={company}
+                           match={companyMatch}
+                           disabled={createBusy.busy}
+                           onAdd={addCompany}
+                        />
                      </Field.Root>
                   )}
                </form.Field>
@@ -139,9 +199,9 @@ export default (withForm: withForm) =>
                                  name='position'
                                  required
                                  components={asyncComponents}
-                                 placeholder='Select a position'
+                                 placeholder={position || 'Select a position'}
                                  isDisabled={!companyId || createBusy.busy}
-                                 isLoading={createPosition.isPending}
+                                 isLoading={createPosition.isPending || positionMatch.isMatching}
                                  loadingMessage={() => 'Loading…'}
                                  noOptionsMessage={() =>
                                     companyId
@@ -173,30 +233,7 @@ export default (withForm: withForm) =>
                                     field.handleChange(opt.label)
                                     form.setFieldValue('position_id', opt.value)
                                  }}
-                                 onCreateOption={async name => {
-                                    if (!companyId) return
-                                    createBusy.begin('Creating position…')
-                                    try {
-                                       const { position } = await createPosition.mutateAsync({
-                                          name,
-                                          company_id: companyId,
-                                       })
-                                       field.handleChange(position.name)
-                                       form.setFieldValue('position_id', position.id)
-                                       toaster.create({
-                                          title: 'Position added',
-                                          type: 'success',
-                                       })
-                                    } catch (e) {
-                                       console.error(e)
-                                       toaster.create({
-                                          title: 'Failed to create position',
-                                          type: 'error',
-                                       })
-                                    } finally {
-                                       createBusy.end()
-                                    }
-                                 }}
+                                 onCreateOption={addPosition}
                                  loadOptions={(inputValue, callback) => {
                                     if (!companyId) {
                                        callback([])
@@ -213,6 +250,13 @@ export default (withForm: withForm) =>
                                        .catch(() => callback([]))
                                  }}
                                  formatCreateLabel={(input: string) => `Add position “${input}”`}
+                              />
+                              <UnmatchedHint
+                                 kind='position'
+                                 name={position}
+                                 match={positionMatch}
+                                 disabled={createBusy.busy}
+                                 onAdd={addPosition}
                               />
                            </Field.Root>
                         )}

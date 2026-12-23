@@ -36,7 +36,8 @@ export const Route = createFileRoute('/salary/_dialog/_form/reported/$key')({
       const onSubmit = ({ value }: { value: SubmissionAggregate }) => {
          const { id: _id, owner_id: _owner, ...updateData } = value as any;
          const patchPromise = patchMutation
-            .mutateAsync({ id: key!, ...updateData })
+            // A report that began as a draft keeps its local ID as the key.
+            .mutateAsync({ id: submissionRow?.server_id ?? key!, ...updateData })
             .then(async () => {
                if (submissionRow) {
                   await updateSubmission(submissionRow.id, {

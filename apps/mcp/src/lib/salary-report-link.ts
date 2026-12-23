@@ -17,7 +17,7 @@ export const salaryReportCommonSchema = z.object({
    work_hours: z.number().int().min(5).max(60).optional(),
 })
 
-/** Looser offer shape — missing fields filled from common / defaults. */
+/** Looser offer shape — missing fields may come from `common`, never from a guess. */
 export const salaryOfferBuildInputSchema = z.object({
    company: z.string().min(3).max(100),
    position: z.string().min(3).max(100),
@@ -56,26 +56,48 @@ export type SalaryReportLinkResult = {
    tip: string
 }
 
+const CONTEXT_FIELDS = [
+   'year',
+   'coop_year',
+   'coop_cycle',
+   'program_level',
+   'work_hours',
+] as const
+
+/** Guessed values would be published as a student's real data, so refuse instead. */
+export class MissingOfferFieldsError extends Error {
+   constructor(readonly missing: { offer_index: number; fields: string[] }[]) {
+      super(
+         `Missing required fields — ask the student, do not guess: ${missing
+            .map(m => `offers[${m.offer_index}]: ${m.fields.join(', ')}`)
+            .join('; ')}`,
+      )
+      this.name = 'MissingOfferFieldsError'
+   }
+}
+
 function normalizeOffers(
    offers: z.infer<typeof salaryOfferBuildInputSchema>[],
    common: z.infer<typeof salaryReportCommonSchema>,
 ): SalaryOfferInput[] {
-   const yearFallback = common.year ?? new Date().getFullYear()
-   return offers.map(o =>
-      salaryOfferInputSchema.parse({
-         company: o.company,
-         position: o.position,
-         location: o.location,
-         compensation: o.compensation,
-         year: o.year ?? yearFallback,
-         coop_year: o.coop_year ?? common.coop_year ?? '1st',
-         coop_cycle: o.coop_cycle ?? common.coop_cycle ?? 'Fall/Winter',
-         program_level: o.program_level ?? common.program_level ?? 'Undergraduate',
-         work_hours: o.work_hours ?? common.work_hours ?? 40,
-         other_compensation: o.other_compensation ?? '',
-         details: o.details ?? '',
-      }),
-   )
+   const merged = offers.map(o => ({
+      ...o,
+      year: o.year ?? common.year,
+      coop_year: o.coop_year ?? common.coop_year,
+      coop_cycle: o.coop_cycle ?? common.coop_cycle,
+      program_level: o.program_level ?? common.program_level,
+      work_hours: o.work_hours ?? common.work_hours,
+   }))
+
+   const missing = merged
+      .map((o, offer_index) => ({
+         offer_index,
+         fields: CONTEXT_FIELDS.filter(f => o[f] == null) as string[],
+      }))
+      .filter(m => m.fields.length > 0)
+   if (missing.length > 0) throw new MissingOfferFieldsError(missing)
+
+   return merged.map(o => salaryOfferInputSchema.parse(o))
 }
 
 /** Shared by MCP tool + HTTP POST /api/salary/report-link */

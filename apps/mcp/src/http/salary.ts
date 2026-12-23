@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { ZodError } from 'zod'
 import {
+   MissingOfferFieldsError,
    buildSalaryReportLink,
    buildSalaryReportLinkInputSchema,
 } from '@/lib/salary-report-link'
@@ -35,6 +36,9 @@ export const salaryHttpRoutes = new Hono()
                400,
             )
          }
+         if (e instanceof MissingOfferFieldsError) {
+            return c.json({ error: e.message, missing: e.missing }, 400)
+         }
          return c.json(
             {
                error:
@@ -67,8 +71,10 @@ export const salaryHttpRoutes = new Hono()
                },
             ],
             common: {
-               year: 'optional shared defaults',
+               year: 'optional — shared values for fields an offer omits',
             },
          },
+         required:
+            'Every offer needs year, coop_year, coop_cycle, program_level and work_hours, directly or via common. Missing fields return 400; nothing is guessed.',
       }),
    )

@@ -25,12 +25,12 @@ Paste / describe each offer below (company, position, location as "City, ST", ho
 [PASTE YOUR OFFERS HERE]
 
 Use the OpenMario MCP tools:
-1. get_salary_form_guide
-2. autocomplete_company / autocomplete_position / autocomplete_location for exact names (do not invent)
-3. generate_salary_report_link with a full offers JSON array
-4. Reply with openmario_salary_url as a clickable markdown link
+1. prepare_salary_report with only the details I gave you
+2. If it returns questions, ask me all of them in one message, then call it again
+3. Reply with openmario_salary_url as a clickable markdown link
 
 Rules:
+- Never guess a missing detail — ask me
 - Prefer one batch link for all offers
 - Multiple offers import as drafts on OpenMario; one offer prefills the report form
 - Never claim you submitted salaries — I must open the link and confirm`
@@ -60,6 +60,7 @@ Workflow:
 2. POST the payload to ${REPORT_LINK_API}
    Body: { "offers": [ … ] }
    Optional: "common" for shared year / coop_year / coop_cycle / program_level / work_hours
+   If any of those are missing, ask me. The API rejects incomplete offers
    Headers: Content-Type: application/json
 
 3. From the JSON response, present openmario_salary_url as a clickable markdown link.
@@ -152,9 +153,9 @@ export default function AutoFillGuide() {
             </Text>
             <Snippet value={MCP_AI_PROMPT} />
             <List.Root gap={1} ps={4} textStyle='sm' color='fg.muted'>
-               <List.Item>AI resolves names with autocomplete_* tools</List.Item>
+               <List.Item>AI matches names and asks you for anything missing</List.Item>
                <List.Item>
-                  AI calls <Code>generate_salary_report_link</Code> → share URL
+                  AI calls <Code>prepare_salary_report</Code> → share URL
                </List.Item>
                <List.Item>You open the link to autofill or import drafts</List.Item>
             </List.Root>

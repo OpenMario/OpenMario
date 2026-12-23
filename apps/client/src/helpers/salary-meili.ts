@@ -19,7 +19,7 @@ async function meiliHits<T>(
    searchClient: SearchClient,
    indexName: string,
    query: string,
-   opts?: { filter?: string; limit?: number },
+   opts?: { filter?: string; limit?: number | undefined },
 ): Promise<T[]> {
    const q = query.trim()
    if (q.length < 1) return []
@@ -42,11 +42,13 @@ async function meiliHits<T>(
 export async function searchCompanyOptions(
    searchClient: SearchClient,
    query: string,
+   limit?: number,
 ): Promise<EntityOption[]> {
    const hits = await meiliHits<CompanyDocument>(
       searchClient,
       INDEX_NAMES.companies,
       query,
+      { limit },
    )
    return hits.map(h => ({
       value: h.company_id,
@@ -59,13 +61,14 @@ export async function searchPositionOptions(
    searchClient: SearchClient,
    query: string,
    companyId: string,
+   limit?: number,
 ): Promise<EntityOption[]> {
    if (!companyId) return []
    const hits = await meiliHits<PositionDocument>(
       searchClient,
       INDEX_NAMES.positions,
       query,
-      { filter: `company_id = "${companyId}"` },
+      { filter: `company_id = "${companyId}"`, limit },
    )
    return hits.map(h => ({
       value: h.position_id,
@@ -77,17 +80,36 @@ export async function searchPositionOptions(
 export async function searchLocationOptions(
    searchClient: SearchClient,
    query: string,
+   limit?: number,
 ): Promise<EntityOption[]> {
    const hits = await meiliHits<LocationDocument>(
       searchClient,
       INDEX_NAMES.locations,
       query,
+      { limit },
    )
    return hits.map(h => ({
       value: h.location_id,
       label: h.label,
       variant: 'subtle' as const,
    }))
+}
+
+/** Short names such as "Engineer" can rank below many longer ones that contain them. */
+export const EXACT_MATCH_LIMIT = 100
+
+/** Same spelling first, then ignoring case. Never a near match. */
+export function findExactOption(
+   options: EntityOption[],
+   name: string,
+): EntityOption | null {
+   const wanted = name.trim()
+   const lower = wanted.toLowerCase()
+   return (
+      options.find(o => o.label === wanted) ??
+      options.find(o => o.label.trim().toLowerCase() === lower) ??
+      null
+   )
 }
 
 /** Parse "City, ST" (or "City, State") into location create payload. */

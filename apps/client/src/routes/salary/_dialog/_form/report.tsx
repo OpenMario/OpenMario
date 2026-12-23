@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Outlet, useParams } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { z } from 'zod'
 import { toaster } from '@/components/ui/toaster'
@@ -21,8 +21,14 @@ const searchSchema = z.object({
 export const Route = createFileRoute('/salary/_dialog/_form/report')({
    beforeLoad: () => ({ getLabel: () => 'Report Salary' }),
    validateSearch: searchSchema,
-   component: ReportSalaryPage,
+   component: ReportSalaryRoute,
 })
+
+/** A draft (/salary/report/<id>) is a child route with its own form. */
+function ReportSalaryRoute() {
+   const { idx } = useParams({ strict: false })
+   return idx ? <Outlet /> : <ReportSalaryPage />
+}
 
 function ReportSalaryPage() {
    const navigate = Route.useNavigate()

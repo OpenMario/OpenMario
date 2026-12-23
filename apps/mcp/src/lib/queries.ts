@@ -23,7 +23,8 @@ import {
    position,
    position_review,
    company,
-   location
+   location,
+   submission
 } from '@openmario/db';
 import { getDb } from './db';
 
@@ -491,4 +492,140 @@ export async function autocompleteLocation(loc: string) {
       id: item.id,
       name: `${item.city}, ${item.state_code}`
    }));
+}
+
+const MATCH_LIMIT = 25;
+
+/** Whole-name similarity, or the query appearing as words inside a longer name. */
+const nameScore = (column: Column, q: string): SQL<number> =>
+   sql<number>`greatest(similarity(${column}, ${q}), word_similarity(${q}, ${column}))`;
+
+export async function findCompanies(name: string) {
+   const score = nameScore(company.name, name.trim());
+   return await getDb()
+      .select({ id: company.id, name: company.name })
+      .from(company)
+      .where(sql`${score} >= 0.55`)
+      .orderBy(
+         sql`${score} DESC`,
+         sql`similarity(${company.name}, ${name.trim()}) DESC`
+      )
+      .limit(MATCH_LIMIT);
+}
+
+export async function findPositions(companyId: string, name: string) {
+   const score = nameScore(position.name, name.trim());
+   return await getDb()
+      .select({ id: position.id, name: position.name })
+      .from(position)
+      .where(and(eq(position.company_id, companyId), sql`${score} >= 0.25`))
+      .orderBy(
+         sql`${score} DESC`,
+         sql`similarity(${position.name}, ${name.trim()}) DESC`
+      )
+      .limit(MATCH_LIMIT);
+}
+
+/** Accepts "City, ST", "City, State" or a bare city. Most-reported places first. */
+export async function findLocations(input: string) {
+   const [city = '', state] = input.split(',').map(s => s.trim());
+   const reports = sql<number>`(select count(*) from ${submission} where ${submission.location_id} = ${location.id})`;
+   const inState = state
+      ? or(
+           sql`lower(${location.state_code}) = lower(${state})`,
+           sql`lower(${location.state}) = lower(${state})`
+        )
+      : undefined;
+   const columns = {
+      id: location.id,
+      city: location.city,
+      state_code: location.state_code
+   };
+   const toNamed = (r: { id: string; city: string; state_code: string }) => ({
+      id: r.id,
+      name: `${r.city}, ${r.state_code}`
+   });
+
+   const exact = await getDb()
+      .select(columns)
+      .from(location)
+      .where(and(sql`lower(${location.city}) = lower(${city})`, inState))
+      .orderBy(sql`${reports} DESC`, location.state_code)
+      .limit(MATCH_LIMIT);
+   if (exact.length > 0) return { exact: true, rows: exact.map(toNamed) };
+
+   const close = await getDb()
+      .select(columns)
+      .from(location)
+      .where(and(sql`similarity(${location.city}, ${city}) >= 0.3`, inState))
+      .orderBy(
+         sql`similarity(${location.city}, ${city}) DESC`,
+         sql`${reports} DESC`
+      )
+      .limit(5);
+   return { exact: false, rows: close.map(toNamed) };
+}
+
+/**
+ * Read from submissions, not the company views: those join reviews and
+ * submissions, so their pay averages are weighted by review count.
+ */
+export async function fetchPayReports(sinceYear: number) {
+   return await getDb()
+      .select({
+         compensation: sql<number>`${submission.compensation}`,
+         position_id: position.id,
+         position_name: position.name,
+         company_id: company.id,
+         company_name: company.name
+      })
+      .from(submission)
+      .innerJoin(position, eq(submission.position_id, position.id))
+      .innerJoin(company, eq(position.company_id, company.id))
+      .where(
+         and(
+            sql`${submission.year} >= ${sinceYear}`,
+            sql`${submission.compensation} IS NOT NULL`
+         )
+      );
+}
+
+export async function fetchReviewSignals(companyId: string) {
+   return await getDb()
+      .select({
+         position_id: position_review.position_id,
+         year: position_review.year,
+         rating_overall: position_review.rating_overall,
+         would_recommend: position_review.would_recommend,
+         overtime_required: position_review.overtime_required,
+         public_transit_available: position_review.public_transit_available,
+         days_per_week: position_review.days_per_week,
+         best_features: position_review.best_features,
+         challenges: position_review.challenges
+      })
+      .from(position_review)
+      .innerJoin(position, eq(position_review.position_id, position.id))
+      .where(eq(position.company_id, companyId))
+      .orderBy(desc(position_review.year));
+}
+
+export async function fetchOmegaScores(companyId: string, positionId?: string) {
+   const db = getDb();
+   const [companyRow] = await db
+      .select({ omega: companyDetailMView.omega_score })
+      .from(companyDetailMView)
+      .where(eq(companyDetailMView.company_id, companyId))
+      .limit(1);
+   const [positionRow] = positionId
+      ? await db
+           .select({ omega: companyPositionsMView.omega_score })
+           .from(companyPositionsMView)
+           .where(sql`${companyPositionsMView.position_id} = ${positionId}`)
+           .limit(1)
+      : [];
+   const toNumber = (v: unknown) => (v == null ? null : Number(v));
+   return {
+      company: toNumber(companyRow?.omega),
+      position: toNumber(positionRow?.omega)
+   };
 }

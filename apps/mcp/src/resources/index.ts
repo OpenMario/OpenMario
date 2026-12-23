@@ -13,7 +13,8 @@ OpenMario helps Drexel students explore co-op salaries, employer reviews (ESAP),
 - **Professors**: RMP-derived ratings via search_professors / get_professor*
 - **Companies / positions**: omega scores and aggregates via search_companies / get_company*
 - **Reviews**: get_company_reviews / get_position_reviews
-- **Salaries**: search_salaries (read-only browse) + generate_salary_report_link (prefilled submit links)
+- **Offers**: evaluate_offer (judge or compare offers in one call)
+- **Salaries**: search_salaries (read-only browse) + prepare_salary_report (prefilled submit links)
 - **Plan of Study**: generate_plan_of_study_link / get_plan_of_study_from_link (multi-year course UUIDs)
 - **Quarter Schedule**: generate_quarter_schedule_link / get_quarter_schedule_from_link (one-term CRNs)
 
@@ -37,7 +38,7 @@ Tool results include \`openmario_url\` / \`openmario_*_url\` fields. Always cite
 - Salary: https://openmario.com/salary?search={query} (also link company + position when citing a wage)
 - Plan of Study: openmario_plan_url from generate_plan_of_study_link
 - Quarter Schedule: openmario_schedule_url from generate_quarter_schedule_link
-- Salary report: openmario_salary_url from generate_salary_report_link
+- Salary report: openmario_salary_url from prepare_salary_report
 Never invent IDs. Never leave course codes, professors, companies, positions, or dollar amounts unlinked.
 `;
 

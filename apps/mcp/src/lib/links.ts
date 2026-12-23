@@ -69,7 +69,7 @@ URL templates:
 - Salary browse: https://openmario.com/salary?search={urlencoded company or position name}
 - Plan of Study share: generate_plan_of_study_link → openmario_plan_url
 - Quarter Schedule share: generate_quarter_schedule_link → openmario_schedule_url
-- Salary report share: generate_salary_report_link → openmario_salary_url
+- Salary report share: prepare_salary_report → openmario_salary_url
 
 When citing a salary/wage, ALWAYS link:
 1. the company name → company URL
