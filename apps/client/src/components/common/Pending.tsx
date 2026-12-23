@@ -59,16 +59,16 @@ export const LoadingComponent: React.FC<LoadingComponentProps> = ({
                <Card.Root
                   size={cardSize}
                   p={size === 'sm' ? '6' : '10'}
-                  bg='white'
-                  boxShadow='lg'
+                  bg='bg.panel'
+                  boxShadow='xs'
                   borderRadius='xl'
                   border='1px solid'
-                  borderColor='gray.100'
+                  borderColor='border'
                >
                   <Card.Header pb={2}>
                      <EmptyState.Indicator>
                         <Box
-                           color='blue.500'
+                           color='blue.fg'
                            animation={getIconAnimation()}
                         >
                            {getIcon()}
@@ -82,7 +82,7 @@ export const LoadingComponent: React.FC<LoadingComponentProps> = ({
                               as="span"
                               fontSize={size === 'sm' ? 'lg' : 'xl'}
                               fontWeight='semibold'
-                              color='gray.800'
+                              color='fg'
                            >
                               {title}
                            </Text>
@@ -90,7 +90,7 @@ export const LoadingComponent: React.FC<LoadingComponentProps> = ({
 
                         <EmptyState.Description
                            fontSize={size === 'sm' ? 'sm' : 'md'}
-                           color='gray.600'
+                           color='fg.muted'
                            maxW='300px'
                         >
                            {message}
@@ -99,13 +99,13 @@ export const LoadingComponent: React.FC<LoadingComponentProps> = ({
                         <Box pt={2}>
                            <Spinner
                               size={spinnerSize}
-                              color='blue.500'
+                              color='blue.fg'
                            />
                         </Box>
 
                         <Text
                            fontSize='xs'
-                           color='gray.400'
+                           color='fg.subtle'
                            fontStyle='italic'
                         >
                            This may take a moment...

@@ -1,269 +1,118 @@
-# OpenMario
+<img src="apps/client/public/openmario.png" alt="OpenMario" width="360">
 
-A modern platform for students to share and discover co-op salary information and course reviews.
+Co-op salaries, employer reviews, courses and professors for Drexel students.
+It's free and you don't need an account: [openmario.com](https://openmario.com)
 
-![OpenMario Banner](./apps/client/public/openmario.png)
+Questions, bugs or ideas: [Discord](https://discord.gg/ENRP6mtcwU) or a GitHub issue.
 
-[![Join our Discord](https://img.shields.io/badge/Discord-Join%20Us-7289DA?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/ENRP6mtcwU)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
-[![Bun](https://img.shields.io/badge/Bun-1.3-000000?style=for-the-badge&logo=bun)](https://bun.sh)
+## What's on the site
 
-> 💬 **Join our community!** Have questions or want to contribute? [Join our Discord server](https://discord.gg/ENRP6mtcwU)
+- [Salaries](https://openmario.com/salary): what co-ops pay. You can submit your own anonymously.
+- [Companies](https://openmario.com/companies): co-op employers, their positions and reviews.
+- [Courses](https://openmario.com/courses/explore): search courses and sections.
+- [Planner](https://openmario.com/courses/plan): build a schedule and catch time conflicts.
+- [Professors](https://openmario.com/professors): ratings and teaching history.
+- [MCP server](https://openmario.com/mcp): ask Claude, Cursor or another AI client about the same data.
 
-## 🚀 Features
+## Run it locally
 
-- **Salary Database**: Browse and contribute co-op salary information
-- **Course Search**: Search and explore course offerings with detailed information
-- **Interactive Feedback**: Built-in feedback system with Discord integration
-- **Advanced Filtering**: Filter by year, program level, location, and more
-- **Real-time Search**: Powered by MeiliSearch for instant results
-- **Graph Analytics**: Neo4j-powered data relationships and insights
-
-## 🛠️ Tech Stack
-
-### Frontend
-- **React 19** with TypeScript
-- **TanStack Router** for routing
-- **TanStack Query** for data fetching
-- **TanStack Form** for form management
-- **Chakra UI v3** for components
-- **Vite** for blazing-fast builds
-
-### Backend
-- **Bun** runtime
-- **Hono** web framework
-- **oRPC** for type-safe APIs
-- **Drizzle ORM** for database management
-- **PostgreSQL** for primary data storage
-- **MeiliSearch** for search functionality
-- **Neo4j** for graph data
-
-### DevOps
-- **Docker** & **Docker Compose** for containerization
-- **Caddy** as reverse proxy
-- **Turborepo** for monorepo management
-
-## 📋 Prerequisites
-
-- **Bun** >= 1.3.0
-- **Docker** & **Docker Compose** (for production deployment)
-- **Node.js** >= 18 (if using npm/yarn)
-
-## 🚦 Quick Start
-
-### Development Setup
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/openmario.git
-   cd openmario
-   ```
-
-2. **Install dependencies**
-   ```bash
-   bun install
-   ```
-
-3. **Set up environment variables**
-   
-   Create a `.env` file in the root directory:
-   ```env
-   # Server
-   PORT=3000
-   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/openmario
-   
-   # MeiliSearch
-   MEILI_HOST=http://localhost:7700
-   MEILI_MASTER_KEY=your_master_key_here
-   
-   # Neo4j
-   NEO4J_URI=bolt://localhost:7687
-   NEO4J_USERNAME=neo4j
-   NEO4J_PASSWORD=your_password_here
-   
-   # Client
-   VITE_APP_TITLE=OpenMario
-   VITE_LR_APP_ID=your_logrocket_id
-   VITE_MEILI_HOST=http://localhost:7700
-   VITE_DISCORD_WEBHOOK=https://discord.com/api/webhooks/YOUR_WEBHOOK_URL
-   ```
-
-4. **Start development servers**
-   ```bash
-   # Start all services (requires Docker)
-   docker compose up postgres meilisearch neo4j -d
-   
-   # Start development
-   bun run dev
-   ```
-
-5. **Access the application**
-   - Frontend: http://localhost:5173
-   - Backend API: http://localhost:3000/api
-   - MeiliSearch: http://localhost:7700
-
-## 🐳 Docker Deployment
-
-### Production Build
-
-1. **Build the images**
-   ```bash
-   docker compose build
-   ```
-
-2. **Start all services**
-   ```bash
-   docker compose up -d
-   ```
-
-3. **Access the application**
-   - Application: http://localhost:3000
-
-### Services
-
-The Docker setup includes:
-- **server**: Backend API server (Bun)
-- **client**: Frontend with Caddy reverse proxy
-- **postgres**: PostgreSQL database
-- **meilisearch**: Search engine
-- **neo4j**: Graph database
-
-## 📁 Project Structure
-
-```
-openmario/
-├── apps/
-│   ├── client/          # React frontend
-│   │   ├── src/
-│   │   │   ├── components/
-│   │   │   ├── routes/
-│   │   │   ├── hooks/
-│   │   │   └── db/
-│   │   └── Caddyfile
-│   └── server/          # Bun backend
-│       ├── src/
-│       │   ├── contracts/
-│       │   ├── router/
-│       │   └── services/
-│       └── drizzle/
-├── packages/
-│   ├── email/           # Email templates
-│   └── meilisearch/     # Search index definitions
-├── scripts/
-├── docker-compose.yml
-├── Dockerfile
-└── turbo.json
-```
-
-## 🔧 Development Scripts
+You need [Docker](https://docs.docker.com/get-docker/) (running) and [Bun](https://bun.sh) 1.4 or newer.
 
 ```bash
-# Start development server
+git clone https://github.com/OpenMario/OpenMario.git
+cd OpenMario
+bun run dev:setup
 bun run dev
-
-# Build for production
-bun run build
-
-# Format code
-bun run format
-
-# Type checking
-bun run type-check
-
-# Clean build artifacts
-bun run clean
 ```
 
-## 🗄️ Database
+The site is at http://localhost:5173 and the API at http://localhost:3000/api.
 
-### Migrations
+`dev:setup` creates `.env`, starts Postgres and Meilisearch, installs
+dependencies and builds the schema. It won't run against a database that isn't
+on localhost.
+
+The database starts empty. There's a sanitized dump (courses, sections,
+companies and positions, no user data) in the private
+[OpenMario/backup](https://github.com/OpenMario/backup) repo. Ask a maintainer
+for access, then:
 
 ```bash
-# Generate migrations
-cd apps/server
-bun run drizzle-kit generate
-
-# Run migrations (development)
-bun run drizzle-kit push
+gh repo clone OpenMario/backup ../openmario-backup -- --depth 1
+bun run dev:setup -- --restore ../openmario-backup/openmario-sanitized-20261024.dump --seed-search
 ```
 
-### Seeding
+`bun run dev:down` stops the services. `bun run dev:reset` also deletes the local data.
+
+## Code layout
+
+TypeScript, in a Bun and Turborepo monorepo.
+
+| Path | Contents |
+|------|----------|
+| `apps/client` | Frontend: React, Vite, TanStack Router, Chakra UI |
+| `apps/server` | API: Bun, Hono, oRPC, better-auth |
+| `apps/mcp` | [MCP server](apps/mcp/README.md) |
+| `apps/scraper` | Drexel course scraper (needs a Drexel login) |
+| `packages/db` | Drizzle schema and migrations |
+| `packages/contracts` | API types shared by client and server |
+| `packages/meilisearch` | Search indexes and seeding |
+
+Postgres holds the data. Meilisearch is a search index built from it.
+
+## Contributing
+
+Branch off `staging` and open your pull request against `staging`, not `main`.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+
+## Deployment
+
+`docker-compose.yml` runs the whole stack:
 
 ```bash
-cd apps/server/drizzle/openmario/seeds
-bun run index.ts
+cp .env.prod.example .env    # set PUBLIC_URL and the secrets
+docker compose up -d --build
 ```
 
-## 🔍 Search Setup
+Point your reverse proxy or tunnel at `HTTP_PORT` (default 3000) for the site
+and `MCP_PORT` (default 3100) for MCP. Nothing else is reachable from outside the machine.
 
-MeiliSearch indexes need to be configured for optimal search:
+| Service | Role |
+|---------|------|
+| `client` | Caddy: serves the frontend, proxies `/api` to `server` and search to `meilisearch` |
+| `server` | API |
+| `mcp` | MCP server |
+| `postgres` | Database (volume `postgres-data`) |
+| `meilisearch` | Search engine (volume `meili-data`) |
+| `search-rebuild` | Rebuilds the search indexes from Postgres every day at 08:00 UTC |
+| `init` | Runs once per `up`: creates the schema on an empty database and fills empty search indexes |
+
+`PUBLIC_URL` is baked into the frontend, so rebuild after changing it. `init`
+never alters an existing schema. Apply schema changes yourself before deploying
+code that needs them.
+
+### Search
+
+The API adds new submissions, companies, positions and locations to search as
+they come in. `search-rebuild` refreshes everything else once a day and removes
+entries that are gone from Postgres. Search stays available while it runs.
+
+To rebuild right away: `docker compose run --rm -e RESEED=1 init`.
+
+### Moving existing data in
+
+Restore before the first full `up`, and the search indexes are built from it:
 
 ```bash
-cd packages/meilisearch/search_index
-bun run index.ts
+docker compose up -d --wait postgres
+docker compose exec -T postgres sh -c \
+  'pg_restore --no-owner --no-privileges --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < openmario.dump
+docker compose up -d --build
 ```
 
-## 🤝 Contributing
+If you restore later, rebuild search with
+`docker compose run --rm -e RESEED=1 init`.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## License
 
-## 📝 Environment Variables
-
-### Server Variables
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `PORT` | Server port | No (default: 3000) |
-| `DATABASE_URL` | PostgreSQL connection string | Yes |
-| `MEILI_HOST` | MeiliSearch host URL | Yes |
-| `MEILI_MASTER_KEY` | MeiliSearch API key | Yes |
-| `NEO4J_URI` | Neo4j connection URI | Yes |
-| `NEO4J_USERNAME` | Neo4j username | Yes |
-| `NEO4J_PASSWORD` | Neo4j password | Yes |
-
-### Client Variables
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `VITE_APP_TITLE` | Application title | No |
-| `VITE_LR_APP_ID` | LogRocket app ID | Yes |
-| `VITE_MEILI_HOST` | Public MeiliSearch URL | Yes |
-| `VITE_DISCORD_WEBHOOK` | Discord webhook for feedback | Yes |
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Built with [Bun](https://bun.sh)
-- UI components from [Chakra UI](https://chakra-ui.com)
-- Routing powered by [TanStack Router](https://tanstack.com/router)
-- Search powered by [MeiliSearch](https://www.meilisearch.com)
-
-## 📞 Support
-
-For support, feedback, or questions:
-- Open an issue on GitHub
-- Use the in-app feedback button
-- Contact me on discord
-
----
-
-## Community & Development
-
-Join our Discord community to collaborate, ask questions, and contribute to the development of OpenMario:
-
-[![Join our Discord](https://img.shields.io/badge/Discord-Join%20Us-7289DA?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/ENRP6mtcwU)
-
-**[Join Discord Server](https://discord.gg/ENRP6mtcwU)**
-
-Made with ❤️ for students
-
-
+[MIT](LICENSE)

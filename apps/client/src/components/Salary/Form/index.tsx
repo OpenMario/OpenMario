@@ -1,7 +1,7 @@
 import { Box, Separator, Text } from '@chakra-ui/react'
 import { Suspense } from 'react'
 import { defaultValues as overrideOption } from '@/helpers'
-import { submissionSchema } from '@/routes/-validator.ts'
+import { type Submission, submissionSchema } from '@/routes/-validator.ts'
 import { Fields } from './context'
 import type { SubmissionAggregate } from '@openmario/contracts'
 import { EntityCreateBusyProvider } from './entityCreateBusy'
@@ -26,7 +26,9 @@ export const Form = ({ defaultValues, onSubmit }: FormProps) => {
       },
       //@ts-ignore
       validators: { onSubmit: submissionSchema },
-      onSubmit: ({ value }) => {
+      onSubmit: ({ value: formValue }) => {
+         // submissionSchema has already passed, so nothing is still blank.
+         const value = formValue as Submission
          onSubmit({
             value: {
                company: value.company,

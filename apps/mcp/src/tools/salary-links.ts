@@ -18,7 +18,9 @@ export function registerSalaryLinkTools(server: McpServer) {
       'generate_salary_report_link',
       {
          title: 'Generate salary report link(s)',
-         description: `Build a clickable OpenMario salary report URL from JSON offers.
+         description: `Low-level encoder for offers whose exact names and every field are already known. Prefer prepare_salary_report, which matches names and returns the questions to ask.
+
+Fails if a field is missing. Ask the student; never guess.
 
 Browser behavior (no silent MCP write):
 • 1 offer → opens Report Salary with the form prefilled
@@ -44,7 +46,7 @@ HTTP equivalent (no MCP): POST ${REPORT_LINK_HTTP}`,
                .describe('One or more salary reports matching the manual form fields'),
             common: salaryReportCommonSchema
                .optional()
-               .describe('Defaults applied to every offer when a field is omitted'),
+               .describe('Values the student said apply to every offer'),
             start_index: z
                .number()
                .int()
@@ -114,7 +116,7 @@ HTTP equivalent (no MCP): POST ${REPORT_LINK_HTTP}`,
                company: 'string 3–100 (must exist or be creatable in UI)',
                position: 'string 3–100',
                location: '"City, ST" from autocomplete_location',
-               work_hours: 'int 5–60 (default 40)',
+               work_hours: 'int 5–60 per week',
                compensation: 'number ≥ 0, hourly USD',
                other_compensation: 'string ≤255 optional',
                details: 'string ≤255 optional',
@@ -124,6 +126,7 @@ HTTP equivalent (no MCP): POST ${REPORT_LINK_HTTP}`,
                program_level: PROGRAM_LEVEL,
             },
             tools_to_use: [
+               'prepare_salary_report',
                'autocomplete_company',
                'autocomplete_position',
                'autocomplete_location',
@@ -134,13 +137,13 @@ HTTP equivalent (no MCP): POST ${REPORT_LINK_HTTP}`,
                'get_salaries_from_link',
             ],
             workflow: [
-               'Resolve company/position/location via autocomplete_* (do not invent names)',
-               'Build offers JSON matching fields above',
-               `Call generate_salary_report_link OR POST ${REPORT_LINK_HTTP}`,
+               'Call prepare_salary_report with only what the student told you',
+               'Ask every returned question in one message, then call it again',
+               `Without MCP: build complete offers JSON and POST ${REPORT_LINK_HTTP}`,
                'Show openmario_salary_url as a markdown link',
                '1 offer → prefilled report form; 2+ offers → drafts at /salary/drafts',
             ],
-            tip: `Never invent company/position/location strings. Prefer exact names from autocomplete. Without MCP, POST offer JSON to ${REPORT_LINK_HTTP}.`,
+            tip: `Every field except other_compensation and details is required. Never invent or guess values. Without MCP, POST offer JSON to ${REPORT_LINK_HTTP}.`,
             http_fallback: {
                method: 'POST',
                url: REPORT_LINK_HTTP,

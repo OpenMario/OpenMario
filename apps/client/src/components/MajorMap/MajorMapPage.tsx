@@ -108,7 +108,7 @@ function MajorMapBody() {
                   </Text>
                   <Text>·</Text>
                   <Text>Graph or tree · log progress · pick sequences</Text>
-                  {resolving && <Text color='teal.fg'>Opening…</Text>}
+                  {resolving && <Text color='blue.fg'>Opening…</Text>}
                </HStack>
             </VStack>
 

@@ -188,6 +188,45 @@ ${LINKING_INSTRUCTIONS}`,
    );
 
    server.registerPrompt(
+      'evaluate-offer',
+      {
+         title: 'Evaluate my co-op offer',
+         description:
+            'Judge one co-op offer or compare several on pay and student reviews.',
+         argsSchema: {
+            offers: z
+               .string()
+               .describe(
+                  'Company, position and hourly pay for each offer, e.g. "Vanguard, Data Analyst, $30/hr"'
+               ),
+            priorities: z
+               .string()
+               .optional()
+               .describe('What matters most, e.g. pay, learning, commute')
+         }
+      },
+      ({ offers, priorities }) => ({
+         messages: [
+            {
+               role: 'user',
+               content: {
+                  type: 'text',
+                  text: `Help me judge these co-op offers: ${offers}${priorities ? `\nWhat matters to me: ${priorities}` : ''}
+
+Workflow:
+1. Call evaluate_offer once with every offer.
+2. If a company or position was not matched, show me the suggestions before drawing conclusions.
+3. Give a clear recommendation: pay, then what students liked and struggled with. State how many reports or reviews each claim rests on, and say so when there are too few.
+4. If I accept one, offer to share its pay with prepare_salary_report.
+
+${LINKING_INSTRUCTIONS}`
+               }
+            }
+         ]
+      })
+   );
+
+   server.registerPrompt(
       'report-salaries',
       {
          title: 'Report salaries via link',
@@ -218,12 +257,10 @@ ${offers_json}
 ${notes ? `\nNotes: ${notes}` : ''}
 
 Workflow:
-1. Call get_salary_form_guide for required fields/enums.
-2. For each offer, resolve exact names with autocomplete_company, autocomplete_position, and autocomplete_location (do not invent).
-3. Optionally check search_salaries / get_company for context.
-4. Call generate_salary_report_link with the normalized offers JSON (and common defaults when shared).
-5. Present openmario_salary_url as a markdown link. If multiple offers, explain they import as drafts at /salary/drafts.
-6. Never claim you submitted salaries server-side — the user must confirm in the browser.
+1. Call prepare_salary_report with only the values given above. Leave out anything that is missing.
+2. If it returns needs_input, ask me every question in one message, then call it again. Never guess.
+3. When it returns ready, show me the details and openmario_salary_url as a markdown link. If there are several offers, explain they import as drafts at /salary/drafts.
+4. Never claim you submitted salaries — I must confirm in the browser.
 
 ${LINKING_INSTRUCTIONS}`,
                },

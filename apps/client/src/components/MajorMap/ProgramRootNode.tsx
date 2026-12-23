@@ -12,9 +12,9 @@ export default function ProgramRootNode({
          minH={`${PROGRAM_H}px`}
          borderRadius='xl'
          borderWidth='2px'
-         borderColor='teal.600'
-         bg='teal.50'
-         _dark={{ bg: 'teal.950', borderColor: 'teal.400' }}
+         borderColor='blue.600'
+         bg='blue.50'
+         _dark={{ bg: 'blue.950', borderColor: 'blue.400' }}
          px={4}
          py={3}
          boxShadow='md'
@@ -25,8 +25,8 @@ export default function ProgramRootNode({
             <Text
                fontSize='2xs'
                fontWeight='semibold'
-               color='teal.700'
-               _dark={{ color: 'teal.200' }}
+               color='blue.700'
+               _dark={{ color: 'blue.200' }}
                textTransform='uppercase'
                letterSpacing='wider'
             >

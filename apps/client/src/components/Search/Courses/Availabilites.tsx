@@ -1,7 +1,15 @@
-import { For, Table, Text } from '@chakra-ui/react';
+import { Flex, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import type { Instructor } from '@openmario/contracts';
 import { orpc } from '@/helpers';
+import { Fact } from './Fact';
+
+const TERMS = [
+   ['15', 'Fall'],
+   ['25', 'Winter'],
+   ['35', 'Spring'],
+   ['45', 'Summer']
+] as const;
 
 type AvailabilitesProps = {
    course_id: string;
@@ -85,60 +93,19 @@ export default ({ course_id }: AvailabilitesProps) => {
    }
 
    return (
-      <Table.Root
-         size='md'
-         showColumnBorder
-         variant='outline'
-         colorPalette='bg'
-      >
-         <Table.Header>
-            <Table.Row>
-               <Table.ColumnHeader bgColor='Background'>
-                  Year
-               </Table.ColumnHeader>
-               <For each={['Fall', 'Winter', 'Spring', 'Summer']}>
-                  {(term: string) => (
-                     <Table.ColumnHeader
-                        bgColor='Background'
-                        width='25%'
-                     >
-                        {term}
-                     </Table.ColumnHeader>
-                  )}
-               </For>
-            </Table.Row>
-         </Table.Header>
-         <Table.Body>
-            <For each={availabilityTableData}>
-               {(yearData: any) => (
-                  <Table.Row>
-                     <Table.Cell>{yearData.Year}</Table.Cell>
-                     <For each={['15', '25', '35', '45']}>
-                        {(termSuffix: string) => {
-                           const sections = yearData[termSuffix] || [];
-
-                           return (
-                              <Table.Cell width='25%' textAlign='center'>
-                                 {sections.length > 0
-                                    ? (
-                                       <Text fontSize='lg' lineHeight='1'>
-                                          ✓
-                                       </Text>
-                                    )
-                                    : (
-                                       <Text color='gray.300' fontSize='lg' lineHeight='1'>
-                                          –
-                                       </Text>
-                                    )}
-                              </Table.Cell>
-                           );
-                        }}
-                     </For>
-                  </Table.Row>
-               )}
-            </For>
-         </Table.Body>
-      </Table.Root>
+      <Fact label='Offered'>
+         <Flex columnGap={5} rowGap={1} wrap='wrap'>
+            {availabilityTableData.map((yearData: any) => (
+               <Text key={yearData.Year}>
+                  {yearData.Year}:{' '}
+                  <Text as='span' color='fg.muted'>
+                     {TERMS.filter(([suffix]) => yearData[suffix]?.length > 0)
+                        .map(([, name]) => name)
+                        .join(', ')}
+                  </Text>
+               </Text>
+            ))}
+         </Flex>
+      </Fact>
    );
 };
-

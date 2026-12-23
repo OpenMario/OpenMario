@@ -5,6 +5,7 @@ import { Tag } from '@/components/ui';
 import { Link } from '@tanstack/react-router';
 import { useMobile } from '@/hooks';
 import { orpc } from '@/helpers';
+import { Fact } from './Fact';
 
 type PreReqProps = {
    course_id: string;
@@ -29,24 +30,11 @@ export default ({ course_id }: PreReqProps) => {
    if (prereqPending || coreqPending) return null;
 
    return (
-      <VStack width='full' gap={{ base: 4, md: 5 }} align='stretch'>
+      <VStack width='full' gap={3} align='stretch'>
          {/* Prerequisites Section */}
          {(prereqData?.prerequisites?.length! > 0)
             ? (
-               <Flex
-                  width='full'
-                  borderRadius='lg'
-                  borderWidth='thin'
-                  p={{ base: 3, md: 4 }}
-                  align='center'
-                  gap={3}
-               >
-                  <Text
-                     fontSize={{ base: 'lg', md: 'xl' }}
-                     fontWeight='medium'
-                  >
-                     Prerequisite:
-                  </Text>
+               <Fact label='Needs'>
                   <HStack align='start' gap={3} wrap='wrap'>
                      <For each={prereqData?.prerequisites}>
                         {(preReqGroup, idx) => (
@@ -72,8 +60,7 @@ export default ({ course_id }: PreReqProps) => {
                                                    >
 
                                                       <Tag
-                                                         minHeight='7'
-                                                         size='lg'
+                                                                                                                  size='md'
                                                          colorScheme='blue'
                                                          cursor='pointer'
                                                          endElement={<InfoIcon size={15} />}
@@ -125,27 +112,14 @@ export default ({ course_id }: PreReqProps) => {
                         )}
                      </For>
                   </HStack>
-               </Flex>
+               </Fact>
             )
             : null}
 
          {/* Corequisites Section */}
          {(coreqData?.corequisites?.length! > 0)
             ? (
-               <Flex
-                  width='full'
-                  borderRadius='lg'
-                  borderWidth='thin'
-                  p={{ base: 3, md: 4 }}
-                  align='center'
-                  gap={3}
-               >
-                  <Text
-                     fontSize={{ base: 'lg', md: 'xl' }}
-                     fontWeight='medium'
-                  >
-                     Corequisite:
-                  </Text>
+               <Fact label='Take with'>
                   <HStack align='start' gap={3} wrap='wrap'>
                      <For each={coreqData?.corequisites}>
                         {(coreq) => (
@@ -160,11 +134,9 @@ export default ({ course_id }: PreReqProps) => {
                               >
 
                                  <Tag
-                                    minHeight='7'
-                                    size='lg'
+                                                                        size='md'
                                     colorScheme='green'
                                     cursor='pointer'
-                                    _hover={{ bg: 'green.100' }}
                                  >
                                     {`${coreq?.subjectId} ${coreq?.courseNumber}`}
                                  </Tag>
@@ -173,7 +145,7 @@ export default ({ course_id }: PreReqProps) => {
                         )}
                      </For>
                   </HStack>
-               </Flex>
+               </Fact>
             )
             : null}
       </VStack>

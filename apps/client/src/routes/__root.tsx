@@ -100,8 +100,12 @@ function RootComponent() {
                            >
                               <Outlet />
                            </Box>
+                           {!isImmersive && (
+                              <Box maxW={pageMaxW} w='full' mx='auto' mt={16}>
+                                 <Footer />
+                              </Box>
+                           )}
                         </Box>
-                        {!isImmersive && <Footer />}
                      </Box>
                   </Flex>
                </Flex>

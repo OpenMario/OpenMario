@@ -49,21 +49,18 @@ export const Filters = ({ open, onClose }: FilterDrawerProps) => {
             position='sticky'
             top={4}
             zIndex={1}
-            borderWidth='2px'
-            borderColor='border'
-            borderRadius='xl'
             maxHeight='calc(100vh - 2rem)'
             display='flex'
             flexDirection='column'
             overflow='hidden'
          >
-            <Text pt={3} px={3} pb={2} fontSize='xl' fontWeight='bold' flexShrink={0}>
+            <Text px={2} pb={3} fontSize='lg' fontWeight='semibold' flexShrink={0}>
                Filters
             </Text>
             <Separator flexShrink={0} />
             <ScrollArea.Root flex='1' overflow='hidden'>
                <ScrollArea.Viewport>
-                  <ScrollArea.Content p={2} px={3}>
+                  <ScrollArea.Content py={3}>
                      <FilterContent />
                   </ScrollArea.Content>
                </ScrollArea.Viewport>
@@ -76,7 +73,14 @@ export const Filters = ({ open, onClose }: FilterDrawerProps) => {
    }
 
    return (
-      <Drawer.Root open={open} onOpenChange={onClose} placement='start'>
+      <Drawer.Root
+         open={open}
+         onOpenChange={onClose}
+         placement='start'
+         // Unmounting the widgets on close would drop the filters they hold.
+         lazyMount={false}
+         unmountOnExit={false}
+      >
          <Drawer.Backdrop />
          <Drawer.Positioner>
             <Drawer.Content>

@@ -9,7 +9,7 @@ const BATCH_SIZE = 500;
 export default async function seedCompanies(
    meilisearch: MeiliSearch,
    indexName: string
-): Promise<void> {
+): Promise<CompanyDocument[]> {
    console.log(`[companies] Refreshing meili_companies_m_idx…`);
    await db.refreshMaterializedView(meiliCompaniesIdx);
 
@@ -28,4 +28,6 @@ export default async function seedCompanies(
    }
 
    console.log(`[companies] Done (${rows.length} documents).`);
+
+   return rows as CompanyDocument[];
 }

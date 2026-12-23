@@ -10,7 +10,7 @@ const BATCH_SIZE = 500
 export default async function seedPositions(
    meilisearch: MeiliSearch,
    indexName: string,
-): Promise<void> {
+): Promise<PositionDocument[]> {
    const rows = await db
       .select({
          position_id: position.id,
@@ -41,4 +41,6 @@ export default async function seedPositions(
    }
 
    console.log(`[positions] Done (${docs.length} documents).`)
+
+   return docs
 }

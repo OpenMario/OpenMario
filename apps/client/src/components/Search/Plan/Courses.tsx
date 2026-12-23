@@ -1,5 +1,5 @@
 import { Box, Flex, Text, ScrollArea, HStack, Icon, Button, Dialog, VStack } from '@chakra-ui/react'
-import { SearchBox, RefinementSelectInDialog as RefinementSelect } from '@/components/Search'
+import { SearchBox, UrlSync, RefinementSelectInDialog as RefinementSelect } from '@/components/Search'
 import { Configure, useInfiniteHits, useCurrentRefinements } from 'react-instantsearch'
 import { useTermByNameYear } from '@/db/stores/terms'
 import { useSectionsByTermId, useLikedSections } from '@/db/stores/sections'
@@ -45,9 +45,8 @@ export const checkCourseOverlap = (section: Section, dbEvents: any[]): boolean =
   })
 }
 
-export const PlanCourses = ({ currentTerm, currentYear, initialSearch }: { currentTerm: "Fall" | "Winter" | "Spring" | "Summer"; currentYear: number; initialSearch?: string }) => {
+export const PlanCourses = ({ currentTerm, currentYear }: { currentTerm: "Fall" | "Winter" | "Spring" | "Summer"; currentYear: number }) => {
   const isMobile = useMobile()
-  const [searchQuery, setSearchQuery] = useState<string | undefined>(initialSearch)
   const [hideCoursesOverlap, setHideCoursesOverlap] = useState(false)
   const [hideUnavailableOverlap, setHideUnavailableOverlap] = useState(false)
   const [showOnlyLiked, setShowOnlyLiked] = useState(false)
@@ -78,7 +77,7 @@ export const PlanCourses = ({ currentTerm, currentYear, initialSearch }: { curre
   return (
     <Box w="full" h="full" bg="bg" borderRadius="lg" borderWidth="1px" borderColor="border"
       display="flex" flexDirection="column" overflow="hidden">
-      <Configure filters={filters} hitsPerPage={20} query={searchQuery} />
+      <Configure filters={filters} hitsPerPage={20} />
 
       <Flex direction="column" gap={4} p={4} flexShrink={0}>
         <Flex justify="space-between" align="center">
@@ -104,7 +103,7 @@ export const PlanCourses = ({ currentTerm, currentYear, initialSearch }: { curre
           </HStack>
         </Flex>
 
-        <Box><SearchBox value={searchQuery} onChange={q => setSearchQuery(q || undefined)} /></Box>
+        <Box><SearchBox /></Box>
         <CurrentRefinementsTags />
         {!isMobile && <Box><Stats /></Box>}
       </Flex>
@@ -168,6 +167,7 @@ export const PlanCourses = ({ currentTerm, currentYear, initialSearch }: { curre
         </ScrollArea.Viewport>
         <ScrollArea.Scrollbar><ScrollArea.Thumb /></ScrollArea.Scrollbar>
       </ScrollArea.Root>
+      <UrlSync indexName="sections" syncSort={false} />
     </Box>
   )
 }

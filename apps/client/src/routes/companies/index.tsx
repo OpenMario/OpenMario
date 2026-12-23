@@ -2,12 +2,15 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Box, Button, createListCollection, Flex, Icon, Text, useDisclosure } from '@chakra-ui/react';
 import { Suspense } from 'react';
 import { Configure, Index, InstantSearch } from 'react-instantsearch';
-import { SearchBox, SortSelect, Stats } from '@/components/Search';
+import { SearchBox, SortSelect, Stats, UrlSync } from '@/components/Search';
 import { Company } from '@/components/Company';
 import { useSearchClient } from '@/helpers';
+import { searchParams } from '@/components/Search/url-state';
 import { INDEX_NAMES } from '@openmario/meilisearch';
+import { PageTitle } from '@/components/common/PageTitle';
 import { useMobile } from '@/hooks';
 import { FilterIcon } from '@/components/icons';
+import z from 'zod';
 
 const sortByCollection = createListCollection({
    items: [
@@ -21,6 +24,7 @@ const sortByCollection = createListCollection({
 });
 
 export const Route = createFileRoute('/companies/')({
+   validateSearch: z.object(searchParams),
    component: CompaniesPage,
 });
 
@@ -32,6 +36,9 @@ function CompaniesSearch() {
       <Index indexName={INDEX_NAMES.companies}>
          <Configure hitsPerPage={20} />
          <Flex direction='column' gap={4} w='full' minW={0}>
+            <PageTitle title='Companies'>
+               What past co-ops said about the work, employer by employer.
+            </PageTitle>
             {/* Search header */}
             <Flex
                direction={{ base: 'column', sm: 'row' }}
@@ -39,7 +46,7 @@ function CompaniesSearch() {
                gap={{ base: 3, sm: 4 }}
             >
                <Box flex='1' minWidth='0'>
-                  <SearchBox />
+                  <SearchBox placeholder='Search companies' />
                </Box>
             </Flex>
 
@@ -92,6 +99,7 @@ function CompaniesSearch() {
          {isMobile && (
             <Company.Filters open={isFilterOpen} onClose={closeFilter} />
          )}
+         <UrlSync indexName={INDEX_NAMES.companies} />
       </Index>
    );
 }

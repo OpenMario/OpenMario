@@ -6,6 +6,7 @@ import {
    queryFields,
    zodCheckUnique
 } from '@/helpers';
+import { searchAndFilterParams } from '@/components/Search/url-state';
 
 export const year = z.coerce.number().check(
    z.nonnegative({ message: 'Amount cannot be negative' }),
@@ -16,10 +17,7 @@ export const year = z.coerce.number().check(
 );
 
 export const salarySearchSchema = z.object({
-   search: z.catch(
-      z.optional(z.string().check(z.minLength(1), z.maxLength(200))),
-      undefined
-   ),
+   ...searchAndFilterParams,
    year: z.catch(
       z.array(year).check(z.minLength(2), z.maxLength(2), zodCheckUnique),
       [2005, new Date().getFullYear()]
@@ -67,7 +65,7 @@ export const submissionSchema = z.object({
          z.lte(80, { message: 'Amount must be less than or equal to 80' })
       ),
    compensation: z
-      .number()
+      .number({ error: 'Enter your hourly pay, or 0 if unpaid' })
       .check(z.nonnegative({ message: 'Amount cannot be negative' })),
    other_compensation: z.catch(
       z.optional(
@@ -83,9 +81,16 @@ export const submissionSchema = z.object({
    ),
    year,
 
-   coop_year: z.enum(coopYear),
-   coop_cycle: z.enum(coopCycle),
+   coop_year: z.enum(coopYear, { error: 'Select your co-op year' }),
+   coop_cycle: z.enum(coopCycle, { error: 'Select your co-op cycle' }),
    program_level: z.enum(programLevel)
 });
 
 export type Submission = z.infer<typeof submissionSchema>;
+
+type UnansweredField = 'compensation' | 'coop_year' | 'coop_cycle';
+
+/** Form state before validation: these stay empty until the student answers. */
+export type SubmissionFormValues = Omit<Submission, UnansweredField> & {
+   [K in UnansweredField]: Submission[K] | undefined;
+};

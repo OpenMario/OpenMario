@@ -9,11 +9,12 @@ Remote Model Context Protocol server for AI clients (Cursor, Claude, ChatGPT, et
 
 | Kind | Capabilities |
 |------|----------------|
+| **Offers** | `evaluate_offer` judges or compares offers; `prepare_salary_report` turns accepted pay into a report link, asking for anything missing |
 | **Tools (read)** | Hybrid search + detail for sections, professors, companies, salaries, reviews, autocomplete; plan-of-study + salary-report link generate/decode; form/plan guides |
 | **Tools (write)** | None — MCP only generates clickable links; users confirm plans/salaries on the website |
-| **HTTP (no MCP session)** | `POST /api/salary/report-link` — same encode as `generate_salary_report_link` |
+| **HTTP (no MCP session)** | `POST /api/salary/report-link` — same encode as `generate_salary_report_link`; returns 400 listing any missing fields |
 | **Resources** | `openmario://docs/*`, `openmario://course/{id}`, `professor/{id}`, `company/{id}` |
-| **Prompts** | `compare-companies`, `plan-course-path`, `find-coop-by-budget`, `career-elective-advice`, `build-plan-of-study`, `report-salaries` |
+| **Prompts** | `compare-companies`, `plan-course-path`, `find-coop-by-budget`, `career-elective-advice`, `build-plan-of-study`, `evaluate-offer`, `report-salaries` |
 
 **Hono** + Bun (`export default { fetch }`) + MCP SDK `WebStandardStreamableHTTPServerTransport` (same pattern as the SDK’s Hono example).
 
@@ -69,6 +70,12 @@ bun run meili:configure-embedders
 ```
 
 Without embedders, tools automatically fall back to keyword search.
+
+## Tests
+
+```bash
+bun run --filter '@openmario/mcp' test
+```
 
 ## Deploy notes
 

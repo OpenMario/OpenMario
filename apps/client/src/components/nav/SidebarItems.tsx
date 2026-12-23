@@ -40,14 +40,14 @@ const NavButton = forwardRef<HTMLButtonElement, NavButtonProps>(
             py={minimized ? 0 : 2}
             borderRadius='lg'
             borderWidth={0}
-            bg={isActive ? 'teal.subtle' : 'transparent'}
-            color={isActive ? 'teal.fg' : 'fg.muted'}
+            bg={isActive ? 'blue.subtle' : 'transparent'}
+            color={isActive ? 'blue.fg' : 'fg.muted'}
             fontWeight={isActive ? 'medium' : 'normal'}
             fontSize='sm'
             lineHeight='snug'
             _hover={{
-               bg: isActive ? 'teal.subtle' : hoverBg,
-               color: isActive ? 'teal.fg' : 'fg',
+               bg: isActive ? 'blue.subtle' : hoverBg,
+               color: isActive ? 'blue.fg' : 'fg',
             }}
             transition='background 0.15s ease, color 0.15s ease'
             cursor='pointer'
@@ -59,7 +59,7 @@ const NavButton = forwardRef<HTMLButtonElement, NavButtonProps>(
             <Icon
                as={IconComp}
                boxSize={4}
-               color={isActive ? 'teal.fg' : 'fg.muted'}
+               color={isActive ? 'blue.fg' : 'fg.muted'}
                flexShrink={0}
             />
             {!minimized && (
@@ -90,7 +90,7 @@ export function SidebarItems({ onClose, minimized }: SidebarItemsProps) {
    const pathname = useRouterState({ select: s => s.location.pathname })
    const [expanded, setExpanded] = useState<Record<string, boolean>>({})
 
-   const subActiveBg = useColorModeValue('teal.50', 'whiteAlpha.100')
+   const subActiveBg = useColorModeValue('blue.50', 'whiteAlpha.100')
    const subHoverBg = useColorModeValue('blackAlpha.50', 'whiteAlpha.80')
    const hoverBg = useColorModeValue('blackAlpha.50', 'whiteAlpha.80')
 
@@ -208,9 +208,9 @@ export function SidebarItems({ onClose, minimized }: SidebarItemsProps) {
                                  py={1.5}
                                  borderRadius='md'
                                  bg={childActive ? subActiveBg : 'transparent'}
-                                 color={childActive ? 'teal.fg' : 'fg.muted'}
+                                 color={childActive ? 'blue.fg' : 'fg.muted'}
                                  fontWeight={childActive ? 'medium' : 'normal'}
-                                 _hover={{ bg: subHoverBg, color: childActive ? 'teal.fg' : 'fg' }}
+                                 _hover={{ bg: subHoverBg, color: childActive ? 'blue.fg' : 'fg' }}
                                  transition='all 0.15s ease'
                                  cursor='pointer'
                               >

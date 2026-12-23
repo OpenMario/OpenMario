@@ -1,4 +1,5 @@
-import { Box, Flex, Skeleton, Stat } from '@chakra-ui/react';
+import { Flex, Skeleton } from '@chakra-ui/react';
+import { StatStrip } from '@/components/common/StatStrip';
 import { useCompanyDetail } from './detailStore';
 
 export function StatsGrid() {
@@ -16,54 +17,41 @@ export function StatsGrid() {
    }
    const stats = [
       {
-         label: 'Avg Rating',
+         label: 'Rating',
          value: company.avg_rating_overall != null
             ? `${Number(company.avg_rating_overall).toFixed(2)} / 4`
             : 'N/A',
       },
       {
-         label: 'Would Recommend',
+         label: 'Recommend',
          value: company.pct_would_recommend != null ? `${company.pct_would_recommend}%` : 'N/A',
       },
-      { label: 'Avg Days / Week', value: company.avg_days_per_week ?? 'N/A' },
+      { label: 'Days a week', value: company.avg_days_per_week ?? 'N/A' },
       {
-         label: 'Overtime Required',
+         label: 'Overtime',
          value: company.pct_overtime_required != null ? `${company.pct_overtime_required}%` : 'N/A',
       },
       {
-         label: 'Avg Compensation',
+         label: 'Average pay',
          value: company.avg_compensation != null
             ? `$${Number(company.avg_compensation).toLocaleString()}`
             : 'N/A',
       },
       {
-         label: 'Median Compensation',
+         label: 'Median pay',
          value: company.median_compensation != null
             ? `$${Number(company.median_compensation).toLocaleString()}`
             : 'N/A',
       },
    ];
    return (
-      <Flex wrap='wrap' gap={4}>
-         {stats.map(({ label, value }) => (
-            <Box
-               key={label}
-               borderWidth='2px'
-               borderColor='border'
-               borderRadius='xl'
-               p={4}
-               boxShadow='xs'
-               flex='1 1 140px'
-               minW={0}
-            >
-               <Stat.Root>
-                  <Stat.Label fontSize='sm' color='fg.muted'>{label}</Stat.Label>
-                  <Stat.ValueText fontSize={{ base: 'lg', md: '2xl' }} fontWeight='bold' mt={1}>
-                     {value}
-                  </Stat.ValueText>
-               </Stat.Root>
-            </Box>
-         ))}
-      </Flex>
+      <StatStrip
+         stats={stats}
+         templateColumns={{
+            base: 'repeat(2, 1fr)',
+            md: 'repeat(3, 1fr)',
+            xl: 'repeat(6, 1fr)'
+         }}
+      />
    );
 }

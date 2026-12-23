@@ -227,7 +227,7 @@ export function GpaPlanner({ program }: GpaPlannerProps) {
                            type='monotone'
                            dataKey='logged'
                            name='Logged'
-                           stroke='var(--chakra-colors-teal-500)'
+                           stroke='var(--chakra-colors-blue-500)'
                            strokeWidth={2.5}
                            dot={{ r: 3 }}
                            connectNulls={false}
@@ -258,7 +258,7 @@ export function GpaPlanner({ program }: GpaPlannerProps) {
             <Box flex={1} borderWidth='thin' borderRadius='lg' bg='bg' p={4} minW={0}>
                <HStack justify='space-between' mb={3}>
                   <Text fontWeight='semibold'>Logged courses</Text>
-                  <Badge variant='subtle' colorPalette='teal'>
+                  <Badge variant='subtle' colorPalette='blue'>
                      {completed.length}
                   </Badge>
                </HStack>
@@ -408,7 +408,7 @@ export function GpaPlanner({ program }: GpaPlannerProps) {
                      </Field.Root>
                      <Button
                         size='sm'
-                        colorPalette='teal'
+                        colorPalette='blue'
                         onClick={addHypothetical}
                         disabled={!pickCode}
                      >

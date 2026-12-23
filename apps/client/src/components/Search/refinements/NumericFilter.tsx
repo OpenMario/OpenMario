@@ -21,7 +21,7 @@ export const NumericFilter = ({
       <Box pt={1} pb={2} px={2}>
          <Fieldset.Root size='sm' width='sm'>
             <Field.Root mt={0}>
-               <Field.Label fontSize='md'>{label}</Field.Label>
+               <Field.Label fontSize='sm' fontWeight='semibold'>{label}</Field.Label>
             </Field.Root>
             <RadioGroup.Root value={currentValue}>
                <Fieldset.Content>

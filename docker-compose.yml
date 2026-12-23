@@ -1,49 +1,117 @@
+# The whole production stack: Postgres, Meilisearch, API, frontend, MCP
+# and a daily job that rebuilds search from Postgres.
+#
+#   cp .env.prod.example .env    # then fill it in
+#   docker compose up -d --build
+#
+# Only the frontend (HTTP_PORT) and MCP (MCP_PORT) are published. The frontend's
+# Caddy proxies /api to the server and search requests to Meilisearch.
+#
+# Compose prefers variables exported in your shell over .env.
+
+x-backend-env: &backend-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Variable not set}@postgres:5432/${POSTGRES_DB:-openmario}
+  MEILI_HOST: http://meilisearch:7700
+  MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?Variable not set}
+
+x-data-ready: &data-ready
+  postgres:
+    condition: service_healthy
+  meilisearch:
+    condition: service_healthy
+
+x-app-ready: &app-ready
+  <<: *data-ready
+  init:
+    condition: service_completed_successfully
+
 services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Variable not set}
+      POSTGRES_DB: ${POSTGRES_DB:-openmario}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: the socket also answers during first-boot initialisation.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - openmario
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.15
+    restart: unless-stopped
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?Variable not set}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meili-data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:7700/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - openmario
+
+  # One-shot: schema on an empty database + missing search indexes, then exits.
+  init:
+    build:
+      context: .
+      dockerfile: prod.init.dockerfile
+    restart: "no"
+    environment:
+      <<: *backend-env
+    depends_on: *data-ready
+    networks:
+      - openmario
+
   server:
     build:
+      context: .
       dockerfile: prod.server.dockerfile
       target: production-server
     restart: unless-stopped
-    # ports:
-    #   - "${PORT:-3000}:${PORT:-3000}"
     healthcheck:
       test: bun run /app/healthcheck.ts
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 5s
+      start_period: 30s
+      start_interval: 2s
     env_file:
-     - .env
+      - .env
     environment:
-      NODE_ENV: production
-      PORT: ${PORT:-3000}
-      DATABASE_URL: ${DATABASE_URL?Variable not set}
-      MEILI_HOST: ${MEILI_HOST?Variable not set}
-      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY?Variable not set}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3001,https://openmario.com,https://www.openmario.com,https://staging.openmario.com}
-      NEO4J_URI: ${NEO4J_URI?Variable not set}
-      NEO4J_USERNAME: ${NEO4J_USERNAME?Variable not set}
-      NEO4J_PASSWORD: ${NEO4J_PASSWORD?Variable not set}
+      <<: *backend-env
+      PORT: 3000
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Variable not set}
+      BETTER_AUTH_BASE_URL: ${PUBLIC_URL:?Variable not set}
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_URL}}
+    depends_on: *app-ready
     networks:
       - openmario
 
   client:
     build:
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: prod.client.dockerfile
       target: production-client
       args:
-        - VITE_APP_TITLE=${VITE_APP_TITLE}
-        - VITE_MEILI_HOST=${VITE_MEILI_HOST}
-        - VITE_DISCORD_WEBHOOK=${VITE_DISCORD_WEBHOOK}
-        - VITE_SERVER_URL=${VITE_SERVER_URL}
+        VITE_SERVER_URL: ${PUBLIC_URL:?Variable not set}/api
+        VITE_MEILI_HOST: ${PUBLIC_URL:?Variable not set}/meili
+        VITE_APP_TITLE: ${VITE_APP_TITLE:-OpenMario}
+        VITE_DISCORD_WEBHOOK: ${VITE_DISCORD_WEBHOOK:-}
     restart: unless-stopped
-    env_file:
-     - .env
-    environment:
-      PORT: 3000
-      BACKEND_URL: http://server:3000
     ports:
-      - "3000:3000"
+      - "${HTTP_PORT:-3000}:3000"
     depends_on:
       server:
         condition: service_healthy
@@ -53,30 +121,53 @@ services:
   # MCP Streamable HTTP — proxy mcp.openmario.com → this service (MCP at /)
   mcp:
     build:
+      context: .
       dockerfile: prod.mcp.dockerfile
       target: production-mcp
     restart: unless-stopped
     env_file:
       - .env
     environment:
-      NODE_ENV: production
-      MCP_PORT: ${MCP_PORT:-3100}
-      DATABASE_URL: ${DATABASE_URL?Variable not set}
-      MEILI_HOST: ${MEILI_HOST?Variable not set}
-      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY?Variable not set}
+      <<: *backend-env
+      MCP_PORT: 3100
       MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-mcp.openmario.com}
+      CLIENT_PUBLIC_BASE_URL: ${PUBLIC_URL:?Variable not set}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     ports:
-      - "${MCP_PORT:-3100}:${MCP_PORT:-3100}"
+      - "${MCP_PORT:-3100}:3100"
     healthcheck:
       test: bun run /app/healthcheck.ts
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
+    depends_on: *app-ready
     networks:
       - openmario
 
+  # Rebuilds the search indexes from Postgres every day at 08:00 UTC, which also
+  # removes entries deleted from Postgres. New submissions don't wait for this:
+  # the server indexes them as they come in.
+  search-rebuild:
+    build:
+      context: .
+      dockerfile: prod.init.dockerfile
+    restart: unless-stopped
+    init: true
+    environment: *backend-env
+    command:
+      - sh
+      - -c
+      - |
+        echo '0 8 * * * cd /app/packages/meilisearch && bun run search_index/index.ts > /proc/1/fd/1 2>&1' | crontab -
+        exec crond -f
+    depends_on: *app-ready
+    networks:
+      - openmario
+
+volumes:
+  postgres-data:
+  meili-data:
+
 networks:
   openmario:
-

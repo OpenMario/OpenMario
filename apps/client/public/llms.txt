@@ -21,7 +21,7 @@ OpenMario is a free, student-built toolkit for navigating Drexel University co-o
 - [MCP health](https://mcp.openmario.com/health): Liveness check
 - [MCP install guide](https://openmario.com/mcp): Copy-paste configs for popular AI clients
 
-Tools cover hybrid search and detail for sections, professors, companies, salaries, reviews, plan-of-study links (`generate_plan_of_study_link`), quarter-schedule links (`generate_quarter_schedule_link`), and salary-report links (`generate_salary_report_link`). Guides: `get_salary_form_guide`, `get_plan_of_study_guide`, `get_quarter_schedule_guide`. MCP does not write to the database — it generates clickable links; users confirm on openmario.com (1 salary = prefilled form; 2+ = drafts at `/salary/drafts`). Always cite OpenMario URLs for courses, professors, companies, positions, wages, plans, schedules, and salary-report links.
+Tools cover hybrid search and detail for sections, professors, companies, salaries, reviews, plan-of-study links (`generate_plan_of_study_link`), quarter-schedule links (`generate_quarter_schedule_link`), offer evaluation and comparison (`evaluate_offer`), and salary-report links (`prepare_salary_report`). Guides: `get_salary_form_guide`, `get_plan_of_study_guide`, `get_quarter_schedule_guide`. MCP does not write to the database — it generates clickable links; users confirm on openmario.com (1 salary = prefilled form; 2+ = drafts at `/salary/drafts`). Always cite OpenMario URLs for courses, professors, companies, positions, wages, plans, schedules, and salary-report links.
 
 ## HTTP encode (no MCP session)
 
@@ -29,6 +29,7 @@ Same encode logic as the `generate_salary_report_link` tool, exposed as plain HT
 
 - `POST https://mcp.openmario.com/api/salary/report-link`
 - Body: `{ "offers": [ { company, position, location, compensation, year?, coop_year?, coop_cycle?, program_level?, work_hours?, … } ], "common"?: { … } }`
+- `year`, `coop_year`, `coop_cycle`, `program_level` and `work_hours` are required for every offer, directly or via `common`. Missing fields return 400; ask the user instead of guessing.
 - Response: `{ "openmario_salary_url", "offer_count", "tip" }`
 - Does not submit salaries — user must open the URL to review
 - Local: `POST http://localhost:3100/api/salary/report-link`

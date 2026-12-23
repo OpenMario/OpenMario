@@ -9,7 +9,7 @@ export const globalCss = defineGlobalStyles({
     "--ring-inset": "var(--chakra-empty, )",
     "--ring-offset-width": "0px",
     "--ring-offset-color": "#fff",
-    "--ring-color": "rgba(229, 37, 33, 0.6)",
+    "--ring-color": "rgba(59, 117, 246, 0.6)",
     "--ring-offset-shadow": "0 0 #0000",
     "--ring-shadow": "0 0 #0000",
     "--brightness": "var(--chakra-empty, )",
@@ -37,7 +37,7 @@ export const globalCss = defineGlobalStyles({
     color: "fg",
     bg: "bg",
     lineHeight: "1.5",
-    colorPalette: "red",
+    colorPalette: "blue",
     overflowX: "hidden",
   },
   body: {

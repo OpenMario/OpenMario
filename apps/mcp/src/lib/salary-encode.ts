@@ -17,14 +17,14 @@ export const salaryOfferInputSchema = z.object({
       .string()
       .min(1)
       .describe('Prefer "City, ST" from autocomplete_location'),
-   work_hours: z.number().int().min(5).max(60).default(40),
+   work_hours: z.number().int().min(5).max(60),
    compensation: z.number().nonnegative().describe('Hourly wage in USD'),
    other_compensation: z.string().max(255).optional().default(''),
    details: z.string().max(255).optional().default(''),
    year: z.number().int().min(2005).max(2100),
-   coop_year: z.enum(COOP_YEAR).default('1st'),
-   coop_cycle: z.enum(COOP_CYCLE).default('Fall/Winter'),
-   program_level: z.enum(PROGRAM_LEVEL).default('Undergraduate'),
+   coop_year: z.enum(COOP_YEAR),
+   coop_cycle: z.enum(COOP_CYCLE),
+   program_level: z.enum(PROGRAM_LEVEL),
 })
 
 export type SalaryOfferInput = z.infer<typeof salaryOfferInputSchema>
@@ -89,9 +89,9 @@ function fromCompact(raw: CompactOffer): SalaryOfferInput {
       other_compensation: raw.oc ?? '',
       details: raw.d ?? '',
       year: raw.y,
-      coop_year: COOP_YEAR[raw.cy] ?? '1st',
-      coop_cycle: COOP_CYCLE[raw.cc] ?? 'Fall/Winter',
-      program_level: PROGRAM_LEVEL[raw.pl] ?? 'Undergraduate',
+      coop_year: COOP_YEAR[raw.cy],
+      coop_cycle: COOP_CYCLE[raw.cc],
+      program_level: PROGRAM_LEVEL[raw.pl],
    })
 }
 

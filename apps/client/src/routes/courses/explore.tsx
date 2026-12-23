@@ -14,10 +14,13 @@ import {
   SearchBox,
   SortSelect,
   Stats,
+  UrlSync,
 } from '@/components/Search';
 import { Courses } from '@/components/Courses';
 import { formatDrexelTerm } from '@/components/Search/Courses/helpers';
+import { PageTitle } from '@/components/common/PageTitle';
 import { useMobile } from '@/hooks';
+import { searchParams } from '@/components/Search/url-state';
 import { FilterIcon, HeartFilledIcon, HeartIcon } from '@/components/icons';
 import { Outlet } from '@tanstack/react-router';
 import { Configure } from 'react-instantsearch';
@@ -61,6 +64,7 @@ const sortBy = createListCollection({
 export const Route = createFileRoute('/courses/explore')({
   beforeLoad: () => ({ getLabel: () => 'Explore Courses' }),
   validateSearch: z.object({
+    ...searchParams,
     showFavorites: z.catch(z.optional(z.boolean()), false)
   }),
   component: () => {
@@ -80,6 +84,10 @@ export const Route = createFileRoute('/courses/explore')({
           w='full'
           minW={0}
         >
+          <PageTitle title='Courses'>
+            Every section, with instructor ratings and prerequisites.
+          </PageTitle>
+
           {/* Search Header */}
           <Flex
             direction={{ base: 'column', sm: 'row' }}
@@ -88,7 +96,7 @@ export const Route = createFileRoute('/courses/explore')({
             width='full'
           >
             <Box flex='1' minWidth='0'>
-              <SearchBox />
+              <SearchBox placeholder='Search course code, title or instructor' />
             </Box>
             <Box flexShrink={0} width={{ base: 'full', sm: 'auto' }}>
               <RefinementSelect
@@ -156,6 +164,7 @@ export const Route = createFileRoute('/courses/explore')({
               onClose={closeFilter}
             />
           )}
+          <UrlSync indexName='sections' />
         </Flex>
       </Courses.Root>
     );

@@ -9,7 +9,7 @@ const BATCH_SIZE = 500
 export default async function seedLocations(
    meilisearch: MeiliSearch,
    indexName: string,
-): Promise<void> {
+): Promise<LocationDocument[]> {
    const rows = await db.select().from(location)
    console.log(`[locations] Indexing ${rows.length} locations…`)
 
@@ -32,4 +32,6 @@ export default async function seedLocations(
    }
 
    console.log(`[locations] Done (${docs.length} documents).`)
+
+   return docs
 }

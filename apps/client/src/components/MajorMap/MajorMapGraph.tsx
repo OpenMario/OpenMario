@@ -82,7 +82,7 @@ function Breadcrumbs({
          <Button
             size='xs'
             variant={path.length === 0 ? 'subtle' : 'ghost'}
-            colorPalette='teal'
+            colorPalette='blue'
             onClick={() => onPathChange([])}
          >
             {program.name}
@@ -97,7 +97,7 @@ function Breadcrumbs({
                   <Button
                      size='xs'
                      variant={isLast ? 'subtle' : 'ghost'}
-                     colorPalette='teal'
+                     colorPalette='blue'
                      onClick={() => onPathChange(path.slice(0, i + 1))}
                   >
                      {block.title}

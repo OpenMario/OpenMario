@@ -1,53 +1,32 @@
 import { useSearchBox } from 'react-instantsearch';
 import { CloseButton, Field, Input, InputGroup } from '@chakra-ui/react';
-import { useEffect } from 'react';
+import { SearchIcon } from '@/components/icons';
 
-type SearchBoxProps = {
-   value?: string;
-   onChange?: (value: string) => void;
-}
-
-export const SearchBox = ({ value: controlledValue, onChange }: SearchBoxProps = {}) => {
-   const search = useSearchBox();
-   
-   // Sync controlled value with InstantSearch
-   useEffect(() => {
-      if (controlledValue !== undefined && controlledValue !== search.query) {
-         search.refine(controlledValue);
-      }
-   }, [controlledValue, search]);
-
-   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const newValue = e.target.value;
-      search.refine(newValue);
-      onChange?.(newValue);
-   };
-
-   const handleClear = () => {
-      search.clear();
-      onChange?.('');
-   };
+export const SearchBox = ({ placeholder = 'Search' }: { placeholder?: string }) => {
+   const { query, refine } = useSearchBox();
 
    return (
       <Field.Root
          fontSize={{ base: 'lg', md: 'xl' }}
       >
          <InputGroup
-            startAddon='Search'
-            endElement={search.query
+            startElement={<SearchIcon size={18} />}
+            endElement={query
                ? (
                   <CloseButton
                      size='xs'
-                     onClick={handleClear}
+                     aria-label='Clear search'
+                     onClick={() => refine('')}
                   />
                )
                : undefined}
          >
             <Input
                size={{ base: 'lg', md: 'xl' }}
-               placeholder='Start typing to search...'
-               value={search.query}
-               onChange={handleChange}
+               placeholder={placeholder}
+               aria-label={placeholder}
+               value={query}
+               onChange={e => refine(e.target.value)}
             />
          </InputGroup>
       </Field.Root>

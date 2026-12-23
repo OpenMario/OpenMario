@@ -102,7 +102,7 @@ export function Charts() {
                            <Rectangle
                               {...props}
                               radius={[0, 4, 4, 0]}
-                              fill={`hsl(${(props.index * 37) % 360}, 65%, 55%)`}
+                              fill='var(--chakra-colors-blue-500)'
                            />
                         )}
                      />

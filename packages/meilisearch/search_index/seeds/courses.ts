@@ -13,7 +13,7 @@ const coreqCourse = alias(course, 'coreq_course')
 export default async function seedCourses(
    meilisearch: MeiliSearch,
    indexName: string
-): Promise<void> {
+): Promise<CourseDocument[]> {
    console.log(`[courses] Loading course catalog…`)
 
    const rows = await db
@@ -112,10 +112,6 @@ export default async function seedCourses(
    console.log(`[courses] Indexing ${documents.length} courses…`)
    const index = meilisearch.index<CourseDocument>(indexName)
 
-   // Full replace for catalog index
-   const deleteTask = await index.deleteAllDocuments()
-   await waitForTask(meilisearch, deleteTask.taskUid)
-
    for (let i = 0; i < documents.length; i += BATCH_SIZE) {
       const batch = documents.slice(i, i + BATCH_SIZE)
       const task = await index.addDocuments(batch)
@@ -126,4 +122,6 @@ export default async function seedCourses(
    }
 
    console.log(`[courses] Done (${documents.length} documents).`)
+
+   return documents
 }

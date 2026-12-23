@@ -142,7 +142,7 @@ export const NAV_GROUPS: NavGroup[] = [
             icon: McpIcon,
             badge: {
                text: 'New',
-               colorPalette: 'teal',
+               colorPalette: 'blue',
                variant: 'subtle',
             },
          },
