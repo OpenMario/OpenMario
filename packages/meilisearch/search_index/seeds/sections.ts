@@ -1,11 +1,7 @@
 import type { MeiliSearch } from 'meilisearch';
 import { meiliSectionsIdx, isPlaceholderInstructor } from '@openmario/db';
 import { db } from '../db';
-import {
-   isActiveTerm,
-   MEILI_FILTER_ACTIVE_TERMS,
-   MEILI_FILTER_RETIRED_2025
-} from '../constants';
+import { isActiveTerm } from '../constants';
 import { waitForTask } from '../lib/tasks';
 import type { SectionDocument } from '@/types';
 
@@ -29,7 +25,7 @@ function toSectionDocument(
 export default async function seedSections(
    meilisearch: MeiliSearch,
    indexName: string
-): Promise<void> {
+): Promise<SectionDocument[]> {
    console.log(`[sections] Refreshing meili_sections_m_idx…`);
    await db.refreshMaterializedView(meiliSectionsIdx);
 
@@ -44,11 +40,6 @@ export default async function seedSections(
 
    const index = meilisearch.index<SectionDocument>(indexName);
 
-   for (const filter of [MEILI_FILTER_RETIRED_2025, MEILI_FILTER_ACTIVE_TERMS]) {
-      const deleteTask = await index.deleteDocuments({ filter });
-      await waitForTask(meilisearch, deleteTask.taskUid);
-   }
-
    for (let i = 0; i < documents.length; i += BATCH_SIZE) {
       const batch = documents.slice(i, i + BATCH_SIZE);
       const task = await index.addDocuments(batch);
@@ -59,4 +50,6 @@ export default async function seedSections(
    }
 
    console.log(`[sections] Done (${documents.length} documents).`);
+
+   return documents;
 }

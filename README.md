@@ -83,28 +83,20 @@ and `MCP_PORT` (default 3100) for MCP. Nothing else is reachable from outside th
 | `mcp` | MCP server |
 | `postgres` | Database (volume `postgres-data`) |
 | `meilisearch` | Search engine (volume `meili-data`) |
-| `kestra` | Syncs Postgres to Meilisearch every 5 minutes (volume `kestra-storage`) |
-| `init` | Runs once per `up`: creates the schema on an empty database, installs the sync's SQL and fills empty search indexes |
+| `search-rebuild` | Rebuilds the search indexes from Postgres every day at 08:00 UTC |
+| `init` | Runs once per `up`: creates the schema on an empty database and fills empty search indexes |
 
 `PUBLIC_URL` is baked into the frontend, so rebuild after changing it. `init`
 never alters an existing schema. Apply schema changes yourself before deploying
 code that needs them.
 
-### Search sync
+### Search
 
-[Kestra](https://kestra.io) runs [`search_sync`](kestra/flows/search-sync.yml)
-every 5 minutes. Each run builds all search documents in Postgres, compares them
-with what was last sent, and sends only the difference, including deletions. The
-next run picks up after a failed one. Once a night everything is re-sent.
+The API adds new submissions, companies, positions and locations to search as
+they come in. `search-rebuild` refreshes everything else once a day and removes
+entries that are gone from Postgres. Search stays available while it runs.
 
-- **UI:** `http://localhost:8080` on the server, login from `KESTRA_USERNAME` /
-  `KESTRA_PASSWORD`. Remotely: `ssh -L 8080:localhost:8080 <server>`. Anyone who
-  can log in can run code in the container, so never expose the port publicly.
-- **Changing a search document:** update both the seeder in
-  `packages/meilisearch/search_index/seeds` and `documents()` in
-  [`sync.sql`](packages/meilisearch/search_index/sync.sql). They must match.
-- **Changing a flow:** edit the file and redeploy. Edits made in the UI are
-  overwritten on the next start.
+To rebuild right away: `docker compose run --rm -e RESEED=1 init`.
 
 ### Moving existing data in
 

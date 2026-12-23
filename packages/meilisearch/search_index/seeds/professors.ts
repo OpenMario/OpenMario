@@ -10,7 +10,7 @@ const BATCH_SIZE = 500;
 export default async function seedProfessors(
    meilisearch: MeiliSearch,
    indexName: string
-): Promise<void> {
+): Promise<ProfessorDocument[]> {
    console.log(`[professors] Refreshing meili_professors_m_idx…`);
    await db.refreshMaterializedView(meiliProfessorsIdx);
 
@@ -39,4 +39,6 @@ export default async function seedProfessors(
    }
 
    console.log(`[professors] Done (${rows.length} documents).`);
+
+   return rows;
 }

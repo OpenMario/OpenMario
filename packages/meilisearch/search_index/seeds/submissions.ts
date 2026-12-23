@@ -10,7 +10,7 @@ const BATCH_SIZE = 500;
 export default async function seedSubmissions(
    meilisearch: MeiliSearch,
    indexName: string
-): Promise<void> {
+): Promise<SubmissionDocument[]> {
    console.log('[submissions] Loading submissions from base tables…');
 
    const rows = await db
@@ -70,4 +70,6 @@ export default async function seedSubmissions(
    }
 
    console.log(`[submissions] Done (${documents.length} documents).`);
+
+   return documents;
 }

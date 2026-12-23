@@ -1,5 +1,5 @@
 /**
- * Prepares Postgres, Meilisearch and the search sync for the production stack.
+ * Prepares Postgres and Meilisearch for the production stack.
  * Runs on every `docker compose up`; a no-op once the stack is populated.
  *
  *   docker compose run --rm init                      same as on startup
@@ -9,7 +9,6 @@
  * schema changes on a live database stay a deliberate, manual step.
  */
 import { $, SQL } from 'bun';
-import { ACTIVE_TERMS } from './search_index/constants';
 
 const { DATABASE_URL, MEILI_HOST, MEILI_MASTER_KEY, RESEED } = process.env;
 
@@ -37,17 +36,6 @@ if (count === 0) {
    console.log(`Database already has ${count} tables: leaving schema alone`);
 }
 
-const syncSql = await Bun.file(
-   '/app/packages/meilisearch/search_index/sync.sql'
-).text();
-await sql.unsafe(
-   syncSql.replaceAll('{{ACTIVE_TERMS}}', ACTIVE_TERMS.join(','))
-);
-
-// Kestra keeps its own state in a separate database on the same server.
-const [kestraDb] =
-   await sql`select 1 from pg_database where datname = 'kestra'`;
-if (!kestraDb) await sql.unsafe('create database kestra');
 await sql.close();
 
 const missing: string[] = [];
