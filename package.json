@@ -10,7 +10,7 @@
       "url": "https://github.com/MagadhTech/MDS-Banking/issues"
    },
    "workspaces": ["apps/*", "packages/*", "crons/*"],
-   "packageManager": "bun@1.4",
+   "packageManager": "bun@1.4.0",
    "private": "true",
    "scripts": {
       "dev": "bun run --env-file=.env turbo run dev",
