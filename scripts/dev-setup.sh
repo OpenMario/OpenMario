@@ -71,6 +71,9 @@ bun install
 if [ -n "$RESTORE_FILE" ]; then
   [ -f "$RESTORE_FILE" ] || { echo "No such file: $RESTORE_FILE" >&2; exit 1; }
   echo "→ Restoring $RESTORE_FILE into local Postgres"
+  # Not in the dump, and it would stop pg_restore from replacing the tables it uses.
+  "${COMPOSE[@]}" exec -T postgres sh -c \
+    'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "drop materialized view if exists submissions_m_view"'
   "${COMPOSE[@]}" exec -T postgres sh -c \
     'pg_restore --no-owner --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
     < "$RESTORE_FILE" || echo "  (pg_restore reported warnings — usually harmless)"
@@ -80,6 +83,12 @@ else
   # introspection snapshot), so build the schema straight from the Drizzle code.
   bun run db:push -- --force
 fi
+
+# Saving a salary refreshes this view concurrently, which needs the unique index
+# that only the migration creates. The sanitized dump has no such view at all.
+"${COMPOSE[@]}" exec -T postgres sh -c \
+  'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < packages/db/drizzle/migrations/0002_recreate_submissions_m_view.sql
 
 if [ "$SEED_SEARCH" = 1 ]; then
   echo "→ Building Meilisearch indexes"
