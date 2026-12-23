@@ -39,34 +39,29 @@ tasks:
         url: "{{ envs.database_jdbc_url }}"
         username: "{{ envs.database_user }}"
         password: "{{ secret('DATABASE_PASSWORD') }}"
-        sql: SELECT search_sync.plan('{{ item.value }}', {{ inputs.resend }})
+        sql: SELECT * FROM search_sync.plan('{{ item.value }}', {{ inputs.resend }})
+        fetchType: FETCH_ONE
         retry:
           type: constant
           interval: PT10S
           maxAttempts: 3
 
-      - id: upserts
-        type: io.kestra.plugin.jdbc.postgresql.Query
-        url: "{{ envs.database_jdbc_url }}"
-        username: "{{ envs.database_user }}"
-        password: "{{ secret('DATABASE_PASSWORD') }}"
-        sql: |
-          SELECT doc FROM search_sync.pending
-          WHERE index_name = '{{ item.value }}' AND doc IS NOT NULL
-        fetchType: STORE
-
       - id: if_upserts
         type: io.kestra.plugin.core.flow.If
-        condition: "{{ outputs.upserts.size > 0 }}"
+        condition: "{{ outputs.plan.row.upserts > 0 }}"
         then:
-          - id: unwrap
-            type: io.kestra.plugin.transform.jsonata.TransformItems
-            from: "{{ outputs.upserts.uri }}"
-            expression: doc
+          - id: changed
+            type: io.kestra.plugin.jdbc.postgresql.Query
+            url: "{{ envs.database_jdbc_url }}"
+            username: "{{ envs.database_user }}"
+            password: "{{ secret('DATABASE_PASSWORD') }}"
+            sql: "{{ outputs.plan.row.upsert_sql }}"
+            fetchType: STORE
 
           - id: send
             type: io.kestra.plugin.meilisearch.DocumentAdd
-            from: "{{ outputs.unwrap.uri }}"
+            from: "{{ outputs.changed.uri }}"
+            batchSize: 10000
             index: "{{ item.value }}"
             url: "{{ envs.meili_host }}"
             key: "{{ secret('MEILI_MASTER_KEY') }}"
@@ -75,24 +70,13 @@ tasks:
               interval: PT10S
               maxAttempts: 3
 
-      - id: deletes
-        type: io.kestra.plugin.jdbc.postgresql.Query
-        url: "{{ envs.database_jdbc_url }}"
-        username: "{{ envs.database_user }}"
-        password: "{{ secret('DATABASE_PASSWORD') }}"
-        sql: |
-          SELECT count(*) AS total, jsonb_agg(doc_id)::text AS ids
-          FROM search_sync.pending
-          WHERE index_name = '{{ item.value }}' AND doc IS NULL
-        fetchType: FETCH_ONE
-
       - id: if_deletes
         type: io.kestra.plugin.core.flow.If
-        condition: "{{ outputs.deletes.row.total > 0 }}"
+        condition: "{{ outputs.plan.row.deletes > 0 }}"
         then:
           - id: remove
             type: io.kestra.plugin.meilisearch.DocumentDelete
-            documentIds: "{{ outputs.deletes.row.ids }}"
+            documentIds: "{{ outputs.plan.row.delete_ids }}"
             index: "{{ item.value }}"
             url: "{{ envs.meili_host }}"
             key: "{{ secret('MEILI_MASTER_KEY') }}"

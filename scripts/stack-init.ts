@@ -40,10 +40,13 @@ if (count === 0) {
 const syncSql = await Bun.file(
    '/app/packages/meilisearch/search_index/sync.sql'
 ).text();
-await sql.unsafe(syncSql.replaceAll('{{ACTIVE_TERMS}}', ACTIVE_TERMS.join(',')));
+await sql.unsafe(
+   syncSql.replaceAll('{{ACTIVE_TERMS}}', ACTIVE_TERMS.join(','))
+);
 
 // Kestra keeps its own state in a separate database on the same server.
-const [kestraDb] = await sql`select 1 from pg_database where datname = 'kestra'`;
+const [kestraDb] =
+   await sql`select 1 from pg_database where datname = 'kestra'`;
 if (!kestraDb) await sql.unsafe('create database kestra');
 await sql.close();
 

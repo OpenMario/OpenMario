@@ -81,7 +81,7 @@ begin
          s.term || '_' || s.crn,
          to_jsonb(s) || jsonb_build_object(
             'id', s.term || '_' || s.crn,
-            'credits', s.credits::numeric,
+            'credits', trim_scale(s.credits::numeric),
             'instructors', (
                select coalesce(jsonb_agg(i order by i ->> 'id'), '[]')
                from jsonb_array_elements(s.instructors::jsonb) i
@@ -115,7 +115,7 @@ begin
          'course_number', c.course_number,
          'title', c.title,
          'description', c.description,
-         'credits', c.credits::numeric,
+         'credits', trim_scale(c.credits::numeric),
          'credit_range', c.credit_range,
          'course', c.subject_id || ' ' || c.course_number,
          'repeat_status', c.repeat_status,
@@ -188,10 +188,13 @@ begin
 end
 $$;
 
--- Works out what has to change in an index. With resend, every document is sent
--- again, which repairs an index that was modified behind the sync's back.
-create or replace function search_sync.plan(idx text, resend boolean default false)
-returns void language plpgsql as $$
+-- Works out what has to change in an index and returns the query that reads the
+-- changed documents back, one column per field. With resend, every document is
+-- sent again, which repairs an index modified behind the sync's back.
+drop function if exists search_sync.plan(text, boolean);
+create function search_sync.plan(idx text, resend boolean default false)
+returns table (upserts bigint, deletes bigint, delete_ids text, upsert_sql text)
+language plpgsql as $$
 begin
    delete from search_sync.pending where index_name = idx;
 
@@ -207,6 +210,25 @@ begin
    where d.doc_id is null
       or resend
       or s.hash is distinct from d.hash;
+
+   return query
+   select
+      count(*) filter (where p.doc is not null),
+      count(*) filter (where p.doc is null),
+      (jsonb_agg(p.doc_id) filter (where p.doc is null))::text,
+      format(
+         'select %s from search_sync.pending where index_name = %L and doc is not null',
+         (
+            select string_agg(format('doc -> %L as %I', k, k), ', ')
+            from jsonb_object_keys((
+               select q.doc from search_sync.pending q
+               where q.index_name = idx and q.doc is not null limit 1
+            )) k
+         ),
+         idx
+      )
+   from search_sync.pending p
+   where p.index_name = idx;
 end
 $$;
 

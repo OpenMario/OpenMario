@@ -194,8 +194,8 @@ services:
     volumes:
       - kestra-storage:/app/storage
     healthcheck:
-      # Kestra skips an invalid flow with just a log line, so check it is there.
-      test: ["CMD-SHELL", "curl -fsS -o /dev/null -u \"$$KESTRA_USERNAME:$$KESTRA_PASSWORD\" http://localhost:8080/api/v1/main/flows/openmario/search_sync"]
+      # The marker appears once Kestra has accepted the flows (kestra/entrypoint.sh).
+      test: ["CMD-SHELL", "test -f /tmp/flows-loaded && curl -fsS http://localhost:8081/health"]
       interval: 10s
       timeout: 5s
       retries: 30
