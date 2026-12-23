@@ -123,4 +123,4 @@ If you restore later, rebuild search with
 
 ## License
 
-MIT
+[MIT](LICENSE)
