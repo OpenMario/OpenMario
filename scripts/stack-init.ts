@@ -32,6 +32,13 @@ if (count === 0) {
    // The migration history can't bootstrap an empty database (0000 is an
    // introspection snapshot), so build it from the Drizzle schema.
    await $`bunx drizzle-kit push --force`.cwd('/app');
+   // Saving a salary refreshes this view concurrently, which needs the unique
+   // index that only the migration creates.
+   await sql.unsafe(
+      await Bun.file(
+         '/app/packages/db/drizzle/migrations/0002_recreate_submissions_m_view.sql'
+      ).text()
+   );
 } else {
    console.log(`Database already has ${count} tables: leaving schema alone`);
 }

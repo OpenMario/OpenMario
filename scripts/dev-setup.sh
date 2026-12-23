@@ -81,6 +81,12 @@ else
   bun run db:push -- --force
 fi
 
+# Saving a salary refreshes this view concurrently, which needs the unique index
+# that only the migration creates. The sanitized dump has no such view at all.
+"${COMPOSE[@]}" exec -T postgres sh -c \
+  'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < packages/db/drizzle/migrations/0002_recreate_submissions_m_view.sql
+
 if [ "$SEED_SEARCH" = 1 ]; then
   echo "→ Building Meilisearch indexes"
   bun run meili:seed
